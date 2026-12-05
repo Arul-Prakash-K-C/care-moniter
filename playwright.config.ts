@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 4173;
+// E2E_PORT lets a second checkout or session run the suite beside a server already on 4173.
+const port = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
 	testDir: 'tests/e2e',
@@ -33,13 +34,13 @@ export default defineConfig({
 		// A fresh database per run, seeded with the demo circle minus the discharge summary, which
 		// the demo path uploads itself.
 		command: [
-			`node -e "require('node:fs').rmSync('.data/e2e-db',{recursive:true,force:true})"`,
+			`node -e "require('node:fs').rmSync('.data/e2e-db-${port}',{recursive:true,force:true})"`,
 			'npm run db:migrate',
 			'npm run db:seed -- --skip=hospital-a-discharge-summary-2025-03',
 			`npx vite dev --port ${port} --strictPort`
 		].join(' && '),
 		env: {
-			DATABASE_URL: 'pglite:./.data/e2e-db',
+			DATABASE_URL: `pglite:./.data/e2e-db-${port}`,
 			DEMO_MODE: 'true',
 			// Demo fallback only: no live AI or speech calls from tests, whatever .env holds.
 			DOCUMENT_INTELLIGENCE_PROVIDER: 'unavailable',
@@ -52,7 +53,9 @@ export default defineConfig({
 			STORAGE_BUCKET: ''
 		},
 		port,
-		reuseExistingServer: !process.env.CI,
+		// Never reuse: the tests need this run's fresh, seeded database. A dev server already on the
+		// port (another session's) shares state and makes results meaningless, so fail fast instead.
+		reuseExistingServer: false,
 		timeout: 300_000
 	}
 });

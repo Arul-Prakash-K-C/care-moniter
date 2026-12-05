@@ -169,3 +169,37 @@ npm run dev                   # sign in with +919000000001 / 246810
 - Seed: two patients (S. Raman, 22 documents; R. Lakshmi, 12), five people, known share PINs 2468 and 1357, `--reset-demo`. Details: [DEMO_DATA.md](DEMO_DATA.md). Tests: `tests/integration/seed-demo.test.ts`, `circle-switch.test.ts`, `auth-otp-live.test.ts`, `tests/e2e/patients-and-demo.spec.ts`.
 - Known limits: share PINs are 4 digits; share links last at most 7 days, so reseed before each demo; a user cannot confirm patient consent by a code sent to their own number.
 - No migration.
+
+## Phase 4: security review and fixes (2026-12-05)
+
+- Review against MASTER_PROMPT section 15: no critical findings.
+- Fixed, each with a test:
+  - consent is required before upload and the simulated ABDM import;
+  - the emergency card can't be saved or enabled without consent, and `/e` returns not found once consent is withdrawn;
+  - share PIN attempts are reserved in one atomic update, and a link is revoked after 15 wrong PINs in total;
+  - alerts no longer include the free-text share label, only the time the link was created;
+  - `safeNext` rejects control characters and requires the same origin;
+  - inviting or removing a member needs a code sign-in within the last 10 minutes (inline re-verify on the circle page);
+  - `/e` rate-limit key is the keyed IP hash;
+  - file responses send `content-security-policy: sandbox; default-src 'none'`.
+- Fixed by the e2e work: `pattern="[0-9]{4}"` in Svelte markup compiled to `[0-9]4`, so the clinician PIN form only submitted PINs ending in 4. It is now `pattern={'[0-9]{4}'}`, and likewise for the 6-digit code fields.
+- Open:
+  - no per-number limit on OTP sends (Better Auth limits per IP only);
+  - no rate limit on opening `/s/<token>`;
+  - a saved voice-note transcript is labelled "Family-verified" even if it was not edited;
+  - in `DEMO_MODE` any valid phone signs in with the demo code, so a public demo deployment is open to sign-up.
+- e2e:
+  - `vite.config.ts` pre-bundles client dependencies, so Vite does not re-optimise and reload pages mid-run;
+  - Playwright never reuses a running server;
+  - the e2e database is `.data/e2e-db-<port>`;
+  - set `E2E_PORT` to run beside a dev server already on 4173.
+- Results on 2026-12-05:
+
+  | Check            | Result                |
+  | ---------------- | --------------------- |
+  | check            | pass                  |
+  | lint             | pass                  |
+  | test:unit        | 78                    |
+  | test:integration | 303                   |
+  | build            | pass                  |
+  | test:e2e         | 18/18, twice in a row |

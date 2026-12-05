@@ -111,7 +111,8 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 	await expect(clinician.getByRole('button', { name: 'Mark reviewed' })).toBeVisible();
 
 	// 10. Open the source of the clopidogrel line (the page streams through the share session).
-	const source = clinician.getByRole('link', { name: /Show source: .*clopi/i }).first();
+	// The sr-only span is absolutely positioned (so block-level), which puts a space before ':'.
+	const source = clinician.getByRole('link', { name: /Show source\s*:.*clopi/i }).first();
 	const href = await source.getAttribute('href');
 	expect(href).toMatch(/\/s\/.+\/file\/[0-9a-f-]{36}$/);
 	const page1 = await clinician.request.get(new URL(href!, url).href);
