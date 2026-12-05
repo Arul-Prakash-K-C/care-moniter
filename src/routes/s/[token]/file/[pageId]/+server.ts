@@ -36,7 +36,8 @@ export const GET = async (event: RequestEvent) => {
 			'content-type': page.mimeType,
 			'content-disposition': 'inline',
 			'cache-control': 'no-store',
-			'x-content-type-options': 'nosniff'
+			'x-content-type-options': 'nosniff',
+			'content-security-policy': "sandbox; default-src 'none'"
 		}
 	});
 };

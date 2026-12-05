@@ -172,7 +172,10 @@ export async function createUploadedDocument(
 	input: { files: File[]; title?: string; source: UploadSource }
 ) {
 	if (!(await hasGrantedConsent(db, access.circleId)))
-		throw new AppError('CONFLICT', 'Consent is needed before adding records. Record it on the Consent page.');
+		throw new AppError(
+			'CONFLICT',
+			'Consent is needed before adding records. Record it on the Consent page.'
+		);
 	const files = input.files.filter((file) => file.size > 0 || file.name);
 	if (!files.length) throw new AppError('VALIDATION_ERROR', 'Choose at least one file or photo.');
 	if (files.length > MAX_UPLOAD_FILES)
@@ -577,7 +580,10 @@ export async function importSimulatedAbdm(
 	bundle: SimulatedAbdmBundle
 ) {
 	if (!(await hasGrantedConsent(db, access.circleId)))
-		throw new AppError('CONFLICT', 'Consent is needed before adding records. Record it on the Consent page.');
+		throw new AppError(
+			'CONFLICT',
+			'Consent is needed before adding records. Record it on the Consent page.'
+		);
 	const existing = await db
 		.select({ title: careDocument.title })
 		.from(careDocument)

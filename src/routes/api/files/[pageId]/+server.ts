@@ -39,7 +39,8 @@ export const GET = async (event) => {
 			'content-length': String(object.value.body.byteLength),
 			'content-disposition': 'inline',
 			'cache-control': 'private, no-store',
-			'x-content-type-options': 'nosniff'
+			'x-content-type-options': 'nosniff',
+			'content-security-policy': "sandbox; default-src 'none'"
 		}
 	});
 };

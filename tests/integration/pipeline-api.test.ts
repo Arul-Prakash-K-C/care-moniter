@@ -61,6 +61,7 @@ describe('GET /api/files/[pageId]', () => {
 			expect(response.status).toBe(200);
 			expect(response.headers.get('content-type')).toBe('image/png');
 			expect(response.headers.get('cache-control')).toBe('private, no-store');
+			expect(response.headers.get('content-security-policy')).toBe("sandbox; default-src 'none'");
 			expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([...bytes]);
 		}
 	});

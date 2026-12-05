@@ -223,11 +223,13 @@ describe('PIN', () => {
 			.select()
 			.from(careAlert)
 			.where(and(eq(careAlert.circleId, circleId), eq(careAlert.kind, 'share_opened')));
-		const mine = alerts.filter((a) => a.message.includes('Hospital E ER'));
+		const mine = alerts;
 		expect(mine.length).toBeGreaterThanOrEqual(1);
 		expect(mine[0].message).toMatch(
-			/^R\.'s CareThread brief was opened at \d\d:\d\d \(Hospital E ER\)\.$/
+			/^R\.'s CareThread brief was opened at \d\d:\d\d \(link created \d\d [A-Z][a-z]{2}, \d\d:\d\d\)\.$/
 		);
+		// The free-text label can name people or places; alerts never carry it.
+		expect(alerts.every((a) => !a.message.includes('Hospital E ER'))).toBe(true);
 		expect(mine[0].message).not.toContain('Raman');
 		expect(mine[0].message).not.toContain(token);
 	});
@@ -252,14 +254,65 @@ describe('PIN', () => {
 			.from(careAlert)
 			.where(and(eq(careAlert.kind, 'share_locked'), eq(careAlert.circleId, circleId)));
 		expect(alert.message).toMatch(
-			/^R\.'s CareThread link was locked after 5 wrong PINs at \d\d:\d\d \(Lock test\)\.$/
+			/^R\.'s CareThread link was locked after 5 wrong PINs at \d\d:\d\d \(link created \d\d [A-Z][a-z]{2}, \d\d:\d\d\)\.$/
 		);
+		expect(alert.message).not.toContain('Lock test');
 
 		await db
 			.update(careShare)
 			.set({ lockedUntil: new Date(Date.now() - 1000) })
 			.where(eq(careShare.id, share.id));
 		await unlock(token, pin);
+	});
+
+	it('never checks the PIN while the share is locked, even with a stale share object', async () => {
+		const { share, pin } = await newShare();
+		const stale = (await db.select().from(careShare).where(eq(careShare.id, share.id)))[0] as Share;
+		await db
+			.update(careShare)
+			.set({ lockedUntil: new Date(Date.now() + 60_000) })
+			.where(eq(careShare.id, share.id));
+		const result = await submitPin(db, stale, pin, {
+			ipHash: 'stale-lock',
+			userAgentClass: 'mobile'
+		});
+		expect(result).toMatchObject({ ok: false, reason: 'locked' });
+		expect(await events(share.id)).toEqual([]);
+		await db
+			.update(careShare)
+			.set({ pinFailedCount: 5, lockedUntil: null })
+			.where(eq(careShare.id, share.id));
+		expect(
+			await submitPin(db, stale, pin, { ipHash: 'stale-lock', userAgentClass: 'mobile' })
+		).toMatchObject({ ok: false, reason: 'locked' });
+		expect(await events(share.id)).toEqual([]);
+	});
+
+	it('revokes the link for good after 15 wrong PINs in total, across locks', async () => {
+		const { share, token, pin } = await newShare('brief', 'Revoke test');
+		const wrong = pin === '0000' ? '1111' : '0000';
+		const meta = { ipHash: 'revoke-test', userAgentClass: 'mobile' as const };
+		for (let round = 0; round < 3; round += 1) {
+			for (let i = 0; i < 5; i += 1) {
+				const fresh = (await db.select().from(careShare).where(eq(careShare.id, share.id)))[0];
+				await submitPin(db, fresh as Share, wrong, meta);
+			}
+			// Let the 15-minute lock pass between rounds.
+			await db
+				.update(careShare)
+				.set({ lockedUntil: new Date(Date.now() - 1000) })
+				.where(eq(careShare.id, share.id));
+		}
+		const [row] = await db.select().from(careShare).where(eq(careShare.id, share.id));
+		expect(row.revokedAt).not.toBeNull();
+		expect((await events(share.id)).filter((e) => e === 'pin_failed')).toHaveLength(15);
+		expect(await status(actions.pin(pinEvent(token, pin) as never))).toBe(410);
+		const alerts = await db
+			.select()
+			.from(careAlert)
+			.where(and(eq(careAlert.kind, 'share_locked'), eq(careAlert.circleId, circleId)));
+		expect(alerts.some((a) => a.message.includes('turned off after 15 wrong PINs'))).toBe(true);
+		expect(alerts.every((a) => !a.message.includes('Revoke test'))).toBe(true);
 	});
 
 	it('limits PIN attempts per network address across shares', async () => {
@@ -320,6 +373,7 @@ describe('source file stream', () => {
 		expect(response.status).toBe(200);
 		expect(response.headers.get('content-type')).toBe('image/png');
 		expect(response.headers.get('cache-control')).toBe('no-store');
+		expect(response.headers.get('content-security-policy')).toBe("sandbox; default-src 'none'");
 		expect([...new Uint8Array(await response.arrayBuffer())]).toEqual([...pngBytes]);
 		expect(await events(share.id)).toContain('source_viewed');
 	});
@@ -423,8 +477,9 @@ describe('mark reviewed and note back', () => {
 		expect(await events(share.id)).toContain('note_added');
 		const [alert] = await db.select().from(careAlert).where(eq(careAlert.kind, 'share_note_back'));
 		expect(alert.message).toMatch(
-			/^A clinician left a note on R\.'s CareThread brief at \d\d:\d\d \(Note test\)\.$/
+			/^A clinician left a note on R\.'s CareThread brief at \d\d:\d\d \(link created \d\d [A-Z][a-z]{2}, \d\d:\d\d\)\.$/
 		);
+		expect(alert.message).not.toContain('Note test');
 		expect(alert.message).not.toContain('medicine');
 	});
 
