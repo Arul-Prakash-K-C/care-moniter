@@ -1,6 +1,17 @@
 import type { IntegrationResult } from '$lib/server/integrations';
 import { allowedUploadTypes } from '$lib/server/files/validation';
-import { careDocumentType, type CareExtraction } from '$lib/types/care';
+import { toIsoDate } from '$lib/server/care/normalise';
+import {
+	careDocumentType,
+	careExtraction,
+	extractedFact,
+	factKind,
+	factKinds,
+	factValueSchemas,
+	providerKind,
+	providerKinds,
+	type CareExtraction
+} from '$lib/types/care';
 import type {
 	ClassificationOutput,
 	DocumentIntelligenceInput,
@@ -296,8 +307,151 @@ export class GeminiDocumentIntelligenceProvider implements DocumentIntelligenceP
 		return { ok: true, value: { fields } };
 	}
 
-	// The pipeline agent implements this (MASTER_PROMPT section 7); until then it reports not implemented.
-	async extractCareFacts(): Promise<IntegrationResult<CareExtraction>> {
-		return failure('not_implemented', false);
+	/**
+	 * Document-level care facts (MASTER_PROMPT section 7 step 5). Sends the page text when there is
+	 * any (no image needed), otherwise the stored page itself. Every fact is validated against the
+	 * shared zod schema; facts that fail are dropped rather than repaired.
+	 */
+	async extractCareFacts(
+		input: DocumentIntelligenceInput,
+		text: string
+	): Promise<IntegrationResult<CareExtraction>> {
+		const prompt = `${safetyInstruction} ${careFactsPrompt}`;
+		const result = text.trim()
+			? await this.sendWithRetries(
+					this.modelIdentifier,
+					`${prompt}\n\nDocument text (pages are marked "--- Page N ---"):\n${text}`,
+					[],
+					careFactsResponseSchema,
+					60_000
+				)
+			: await this.generate(input, prompt, careFactsResponseSchema);
+		if (!result.ok) return result;
+		const extraction = toCareExtraction(parseJson(result.value));
+		return extraction
+			? { ok: true, value: extraction }
+			: failure('invalid_structured_output', false);
 	}
+}
+
+const careFactsPrompt = `Extract the care facts written in this medical document, for a family's own record.
+Rules: extract only what is written. Never infer, never diagnose, never add normal ranges or flags that are not printed. Copy names, values, units and ranges exactly as printed.
+Every fact carries "page" (1-based), "sourceQuote" (the verbatim text it came from, at most 200 characters) and "confidence" from 0 to 1.
+If a line that looks clinically relevant cannot be read, return a fact with kind "unreadable" and its page instead of guessing.
+Fact kinds and their value fields:
+- medication: name_as_written, strength, form, dose, frequency, duration, route, instructions
+- lab_result: test_as_written, value, unit, reference_range_as_printed, flag_as_printed, sample_date
+- condition: text_as_written
+- allergy: substance_as_written, reaction_as_written
+- admission: admit_date, discharge_date, reason_as_written
+- procedure: text_as_written, date
+- advice: text
+- follow_up: text, date
+Write dates as YYYY-MM-DD when the full date is printed, otherwise null. Also return the document type, the document date, the provider (hospital, clinic, lab or pharmacy) name and kind as printed, and the language code of the text (for example en or ta).`;
+
+const careValueFields = {
+	name_as_written: 'STRING',
+	strength: 'STRING',
+	form: 'STRING',
+	dose: 'STRING',
+	frequency: 'STRING',
+	duration: 'STRING',
+	route: 'STRING',
+	instructions: 'STRING',
+	test_as_written: 'STRING',
+	value: 'STRING',
+	unit: 'STRING',
+	reference_range_as_printed: 'STRING',
+	flag_as_printed: 'STRING',
+	sample_date: 'STRING',
+	text_as_written: 'STRING',
+	substance_as_written: 'STRING',
+	reaction_as_written: 'STRING',
+	admit_date: 'STRING',
+	discharge_date: 'STRING',
+	reason_as_written: 'STRING',
+	date: 'STRING',
+	text: 'STRING'
+} as const;
+
+const careFactsResponseSchema = {
+	type: 'OBJECT',
+	properties: {
+		documentType: { type: 'STRING', enum: allowedDocumentTypes },
+		documentDate: { type: 'STRING', nullable: true },
+		providerName: { type: 'STRING', nullable: true },
+		providerKind: { type: 'STRING', enum: [...providerKinds], nullable: true },
+		language: { type: 'STRING', nullable: true },
+		facts: {
+			type: 'ARRAY',
+			items: {
+				type: 'OBJECT',
+				properties: {
+					kind: { type: 'STRING', enum: [...factKinds] },
+					page: { type: 'INTEGER' },
+					sourceQuote: { type: 'STRING' },
+					confidence: { type: 'NUMBER' },
+					value: {
+						type: 'OBJECT',
+						properties: Object.fromEntries(
+							Object.entries(careValueFields).map(([key, type]) => [key, { type, nullable: true }])
+						)
+					}
+				},
+				required: ['kind', 'page', 'sourceQuote', 'confidence']
+			}
+		}
+	},
+	required: ['documentType', 'facts']
+};
+
+const dateFields = new Set(['sample_date', 'admit_date', 'discharge_date', 'date']);
+
+/** Raw model output → CareExtraction: keeps each kind's own fields, ISO dates, valid facts only. */
+export function toCareExtraction(raw: unknown): CareExtraction | undefined {
+	const document = z
+		.object({
+			documentType: z.string(),
+			documentDate: z.string().nullish(),
+			providerName: z.string().nullish(),
+			providerKind: z.string().nullish(),
+			language: z.string().nullish(),
+			facts: z.array(z.record(z.string(), z.unknown())).max(500)
+		})
+		.safeParse(raw);
+	if (!document.success) return undefined;
+	const facts = document.data.facts.flatMap((item) => {
+		const kind = factKind.safeParse(item.kind);
+		if (!kind.success) return [];
+		const rawValue = (item.value ?? {}) as Record<string, unknown>;
+		const shape = factValueSchemas[kind.data];
+		const value =
+			kind.data === 'unreadable'
+				? { unreadable: true }
+				: Object.fromEntries(
+						Object.keys(shape.shape)
+							.filter((key) => rawValue[key] !== null && rawValue[key] !== undefined)
+							.map((key) => [
+								key,
+								dateFields.has(key) ? toIsoDate(String(rawValue[key])) : rawValue[key]
+							])
+					);
+		const fact = extractedFact.safeParse({
+			kind: kind.data,
+			value,
+			page: item.page,
+			sourceQuote: typeof item.sourceQuote === 'string' ? item.sourceQuote.slice(0, 200) : '',
+			confidence: item.confidence
+		});
+		return fact.success ? [fact.data] : [];
+	});
+	const parsed = careExtraction.safeParse({
+		documentType: careDocumentType.safeParse(document.data.documentType).data ?? 'other',
+		documentDate: toIsoDate(document.data.documentDate),
+		providerName: document.data.providerName?.slice(0, 200) || null,
+		providerKind: providerKind.safeParse(document.data.providerKind).data ?? null,
+		language: document.data.language?.slice(0, 16) || null,
+		facts
+	});
+	return parsed.success ? parsed.data : undefined;
 }

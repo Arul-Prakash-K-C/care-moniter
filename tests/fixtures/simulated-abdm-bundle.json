@@ -1,0 +1,30 @@
+{
+	"documents": [
+		{
+			"title": "Simulated ABDM lab report (synthetic)",
+			"text": "SYNTHETIC - FOR DEMO\nLab D (synthetic)\nSerum creatinine: 1.1 mg/dL (0.7 - 1.3)",
+			"extraction": {
+				"documentType": "lab_report",
+				"documentDate": "2026-01-10",
+				"providerName": "Lab D (synthetic)",
+				"providerKind": "lab",
+				"language": "en",
+				"facts": [
+					{
+						"kind": "lab_result",
+						"page": 1,
+						"sourceQuote": "Serum creatinine: 1.1 mg/dL (0.7 - 1.3)",
+						"confidence": 0.95,
+						"value": {
+							"test_as_written": "Serum creatinine",
+							"value": "1.1",
+							"unit": "mg/dL",
+							"reference_range_as_printed": "0.7 - 1.3",
+							"sample_date": "2026-01-10"
+						}
+					}
+				]
+			}
+		}
+	]
+}

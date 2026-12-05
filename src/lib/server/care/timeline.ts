@@ -63,10 +63,7 @@ export async function loadTimeline(db: Database, circleId: string) {
 				.where(eq(careProvider.circleId, circleId))
 		).map((provider) => [provider.id, provider])
 	);
-	const documents = await db
-		.select()
-		.from(careDocument)
-		.where(eq(careDocument.circleId, circleId));
+	const documents = await db.select().from(careDocument).where(eq(careDocument.circleId, circleId));
 	const encounters = await db
 		.select()
 		.from(careEncounter)
@@ -125,9 +122,7 @@ export async function loadTimeline(db: Database, circleId: string) {
 		if (!groups.has(key)) groups.set(key, { provider: item.provider, items: [] });
 		groups.get(key)!.items.push(item);
 	}
-	const byProvider = [...groups.values()].sort(
-		(a, b) => Number(!a.provider) - Number(!b.provider)
-	);
+	const byProvider = [...groups.values()].sort((a, b) => Number(!a.provider) - Number(!b.provider));
 
 	const gaps = items.flatMap((item) =>
 		item.type === 'encounter'

@@ -8,3 +8,4 @@ test-results
 playwright-report
 /build
 vite.config.ts.timestamp-*
+/synthetic/

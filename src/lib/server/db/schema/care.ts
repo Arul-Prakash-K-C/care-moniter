@@ -61,11 +61,13 @@ export const careCircleMember = pgTable(
 	{
 		id: id(),
 		circleId: circleRef(),
-		/** Null while an invitation by phone has not been accepted yet. */
+		/** Null while an invitation by phone or email has not been accepted yet. */
 		userId: text('user_id').references(() => user.id, { onDelete: 'cascade' }),
 		role: text('role', { enum: memberRoles }).notNull(),
 		status: text('status', { enum: memberStatuses }).notNull(),
 		invitedPhoneHash: text('invited_phone_hash'),
+		/** Keyed hash of the lowercased invited email (see hashEmail in care/members.ts). */
+		invitedEmailHash: text('invited_email_hash'),
 		invitedBy: userRef('invited_by'),
 		...stamps()
 	},

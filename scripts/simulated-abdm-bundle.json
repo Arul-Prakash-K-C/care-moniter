@@ -1,0 +1,70 @@
+{
+	"documents": [
+		{
+			"title": "Simulated ABDM: Hospital A OPD summary (synthetic)",
+			"text": "SYNTHETIC - NOT A REAL RECORD\nHospital A (synthetic) - Neurology OPD\nPatient: S. Raman | Male | DOB 10/04/1962 | Date: 11/04/2025\nFour-week review after ischaemic stroke.\nWalks with support. Speech normal.\nContinue Clopidogrel 75 mg OD.\nFollow-up: 2 months (13/06/2025).",
+			"extraction": {
+				"documentType": "consultation_note",
+				"documentDate": "2025-04-11",
+				"providerName": "Hospital A (synthetic)",
+				"providerKind": "hospital",
+				"language": "en",
+				"facts": [
+					{
+						"kind": "medication",
+						"page": 1,
+						"sourceQuote": "Continue Clopidogrel 75 mg OD.",
+						"confidence": 0.95,
+						"value": { "name_as_written": "Clopidogrel", "strength": "75 mg", "frequency": "OD" }
+					},
+					{
+						"kind": "follow_up",
+						"page": 1,
+						"sourceQuote": "Follow-up: 2 months (13/06/2025).",
+						"confidence": 0.95,
+						"value": { "text": "Follow-up: 2 months (13/06/2025).", "date": "2025-06-13" }
+					}
+				]
+			}
+		},
+		{
+			"title": "Simulated ABDM: Lab D thyroid profile (synthetic)",
+			"text": "SYNTHETIC - NOT A REAL RECORD\nLab D (synthetic)\nPatient: S. Raman | Male | DOB 10/04/1962 | Sample collected: 20/05/2026\nTSH: 2.8 uIU/mL (0.4 - 4.5)\nFree T4: 1.1 ng/dL (0.8 - 1.8)",
+			"extraction": {
+				"documentType": "lab_report",
+				"documentDate": "2026-05-20",
+				"providerName": "Lab D (synthetic)",
+				"providerKind": "lab",
+				"language": "en",
+				"facts": [
+					{
+						"kind": "lab_result",
+						"page": 1,
+						"sourceQuote": "TSH: 2.8 uIU/mL (0.4 - 4.5)",
+						"confidence": 0.95,
+						"value": {
+							"test_as_written": "TSH",
+							"value": "2.8",
+							"unit": "uIU/mL",
+							"reference_range_as_printed": "0.4 - 4.5",
+							"sample_date": "2026-05-20"
+						}
+					},
+					{
+						"kind": "lab_result",
+						"page": 1,
+						"sourceQuote": "Free T4: 1.1 ng/dL (0.8 - 1.8)",
+						"confidence": 0.95,
+						"value": {
+							"test_as_written": "Free T4",
+							"value": "1.1",
+							"unit": "ng/dL",
+							"reference_range_as_printed": "0.8 - 1.8",
+							"sample_date": "2026-05-20"
+						}
+					}
+				]
+			}
+		}
+	]
+}

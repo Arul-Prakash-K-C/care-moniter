@@ -1,0 +1,63 @@
+{
+	"synthetic-hospital-a-discharge-2025-03.pdf": {
+		"documentType": "discharge_summary",
+		"documentDate": "2025-03-14",
+		"providerName": "Hospital A (synthetic)",
+		"providerKind": "hospital",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "admission",
+				"page": 1,
+				"sourceQuote": "Admitted 08/03/2025, discharged 14/03/2025",
+				"confidence": 0.95,
+				"value": {
+					"admit_date": "2025-03-08",
+					"discharge_date": "2025-03-14",
+					"reason_as_written": "Ischaemic stroke"
+				}
+			},
+			{
+				"kind": "condition",
+				"page": 1,
+				"sourceQuote": "Diagnosis: Ischaemic stroke",
+				"confidence": 0.95,
+				"value": { "text_as_written": "Ischaemic stroke" }
+			},
+			{
+				"kind": "medication",
+				"page": 2,
+				"sourceQuote": "Tab. Clopilet 75 mg OD",
+				"confidence": 0.92,
+				"value": { "name_as_written": "Tab. Clopilet", "strength": "75 mg", "frequency": "OD" }
+			},
+			{
+				"kind": "lab_result",
+				"page": 2,
+				"sourceQuote": "Glycated haemoglobin 7.9 %",
+				"confidence": 0.7,
+				"value": {
+					"test_as_written": "Glycated haemoglobin",
+					"value": "7.9",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"sample_date": "2025-03-09"
+				}
+			},
+			{
+				"kind": "advice",
+				"page": 2,
+				"sourceQuote": "Walk with support",
+				"confidence": 0.9,
+				"value": { "text": "Walk with support" }
+			},
+			{
+				"kind": "medication",
+				"page": 9,
+				"sourceQuote": "Out of range page",
+				"confidence": 0.9,
+				"value": { "name_as_written": "Tab. Atorva", "strength": "20 mg" }
+			}
+		]
+	}
+}

@@ -1,0 +1,822 @@
+{
+	"hospital-a-discharge-summary-2025-03.pdf": {
+		"documentType": "discharge_summary",
+		"documentDate": "2025-03-14",
+		"providerName": "Hospital A (synthetic)",
+		"providerKind": "hospital",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "admission",
+				"value": {
+					"admit_date": "2025-03-08",
+					"discharge_date": "2025-03-14",
+					"reason_as_written": "Acute ischaemic stroke"
+				},
+				"page": 1,
+				"sourceQuote": "Admitted: 08/03/2025   Discharged: 14/03/2025",
+				"confidence": 0.95
+			},
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Acute ischaemic stroke, left-sided weakness" },
+				"page": 1,
+				"sourceQuote": "Diagnosis: Acute ischaemic stroke, left-sided weakness",
+				"confidence": 0.93
+			},
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Type 2 diabetes mellitus" },
+				"page": 1,
+				"sourceQuote": "Known type 2 diabetes mellitus",
+				"confidence": 0.93
+			},
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Hypertension" },
+				"page": 1,
+				"sourceQuote": "Known hypertension",
+				"confidence": 0.93
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Clopidogrel",
+					"strength": "75 mg",
+					"frequency": "OD",
+					"instructions": "after breakfast"
+				},
+				"page": 2,
+				"sourceQuote": "1. Tab. Clopidogrel 75 mg OD after breakfast",
+				"confidence": 0.95
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Atorvastatin", "strength": "20 mg", "frequency": "HS" },
+				"page": 2,
+				"sourceQuote": "2. Tab. Atorvastatin 20 mg HS",
+				"confidence": 0.95
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Metformin",
+					"strength": "500 mg",
+					"frequency": "BD",
+					"instructions": "after food"
+				},
+				"page": 2,
+				"sourceQuote": "3. Tab. Metformin 500 mg BD after food",
+				"confidence": 0.95
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Telmisartan", "strength": "40 mg", "frequency": "OD" },
+				"page": 2,
+				"sourceQuote": "4. Tab. Telmisartan 40 mg OD",
+				"confidence": 0.95
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Walk with support. Continue physiotherapy daily." },
+				"page": 3,
+				"sourceQuote": "Walk with support. Continue physiotherapy daily.",
+				"confidence": 0.9
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Low salt, diabetic diet." },
+				"page": 3,
+				"sourceQuote": "Low salt, diabetic diet.",
+				"confidence": 0.9
+			},
+			{
+				"kind": "follow_up",
+				"value": {
+					"text": "Review with neurologist in 4 weeks (11/04/2025).",
+					"date": "2025-04-11"
+				},
+				"page": 3,
+				"sourceQuote": "Review with neurologist in 4 weeks (11/04/2025).",
+				"confidence": 0.9
+			}
+		]
+	},
+	"hospital-a-ct-brain-2025-03.pdf": {
+		"documentType": "imaging_report",
+		"documentDate": "2025-03-08",
+		"providerName": "Hospital A (synthetic)",
+		"providerKind": "hospital",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "procedure",
+				"value": { "text_as_written": "CT brain (plain)", "date": "2025-03-08" },
+				"page": 1,
+				"sourceQuote": "Study: CT brain (plain), 08/03/2025",
+				"confidence": 0.95
+			},
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Acute right MCA territory infarct" },
+				"page": 1,
+				"sourceQuote": "Impression: Acute right MCA territory infarct.",
+				"confidence": 0.9
+			}
+		]
+	},
+	"gp-clinic-b-prescription-2025-04.pdf": {
+		"documentType": "prescription",
+		"documentDate": "2025-04-20",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Clopilet", "strength": "75 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Clopilet 75 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Atorva", "strength": "20 mg", "frequency": "0-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Atorva 20 mg 0-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Glycomet", "strength": "500 mg", "frequency": "1-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg 1-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Telma", "strength": "40 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Telma 40 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review after 3 months", "date": null },
+				"page": 1,
+				"sourceQuote": "Review after 3 months",
+				"confidence": 0.9
+			}
+		]
+	},
+	"gp-clinic-b-prescription-2025-07.pdf": {
+		"documentType": "prescription",
+		"documentDate": "2025-07-22",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Clopilet", "strength": "75 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Clopilet 75 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Atorva", "strength": "20 mg", "frequency": "0-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Atorva 20 mg 0-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Glycomet", "strength": "500 mg", "frequency": "1-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg 1-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Telma", "strength": "40 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Telma 40 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review after 3 months", "date": null },
+				"page": 1,
+				"sourceQuote": "Review after 3 months",
+				"confidence": 0.9
+			}
+		]
+	},
+	"gp-clinic-b-prescription-2025-10.pdf": {
+		"documentType": "prescription",
+		"documentDate": "2025-10-18",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Clopilet", "strength": "75 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Clopilet 75 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Atorva", "strength": "20 mg", "frequency": "0-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Atorva 20 mg 0-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Glycomet", "strength": "500 mg", "frequency": "1-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg 1-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Telma", "strength": "40 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Telma 40 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review after 3 months", "date": null },
+				"page": 1,
+				"sourceQuote": "Review after 3 months",
+				"confidence": 0.9
+			}
+		]
+	},
+	"gp-clinic-b-prescription-2026-01.pdf": {
+		"documentType": "prescription",
+		"documentDate": "2026-01-24",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Clopilet", "strength": "75 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Clopilet 75 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Atorva", "strength": "20 mg", "frequency": "0-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Atorva 20 mg 0-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Glycomet", "strength": "500 mg", "frequency": "1-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg 1-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review after 3 months", "date": null },
+				"page": 1,
+				"sourceQuote": "Review after 3 months",
+				"confidence": 0.9
+			},
+			{
+				"kind": "unreadable",
+				"value": { "unreadable": true },
+				"page": 1,
+				"sourceQuote": "Tab. Te",
+				"confidence": 0.2
+			}
+		]
+	},
+	"gp-clinic-b-prescription-2026-04.pdf": {
+		"documentType": "prescription",
+		"documentDate": "2026-04-25",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Clopilet", "strength": "75 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Clopilet 75 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Atorva", "strength": "20 mg", "frequency": "0-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Atorva 20 mg 0-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Glycomet", "strength": "500 mg", "frequency": "1-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg 1-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Telma", "strength": "40 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Telma 40 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Amaryl", "strength": "1 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Amaryl 1 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review after 4 months", "date": null },
+				"page": 1,
+				"sourceQuote": "Review after 4 months",
+				"confidence": 0.9
+			}
+		]
+	},
+	"gp-clinic-b-prescription-2026-08.pdf": {
+		"documentType": "prescription",
+		"documentDate": "2026-08-20",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Clopilet", "strength": "75 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Clopilet 75 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Atorva", "strength": "20 mg", "frequency": "0-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Atorva 20 mg 0-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Glycomet", "strength": "500 mg", "frequency": "1-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg 1-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Telma", "strength": "40 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Telma 40 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Amaryl", "strength": "1 mg", "frequency": "1-0-0" },
+				"page": 1,
+				"sourceQuote": "Tab. Amaryl 1 mg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review after 4 months", "date": null },
+				"page": 1,
+				"sourceQuote": "Review after 4 months",
+				"confidence": 0.9
+			}
+		]
+	},
+	"neurologist-c-consultation-2025-06.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2025-06-12",
+		"providerName": "Neurologist C (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Left-sided weakness, improving" },
+				"page": 1,
+				"sourceQuote": "Left-sided weakness improving. Walks with a stick.",
+				"confidence": 0.93
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Clopidogrel", "strength": "75 mg", "frequency": "OD" },
+				"page": 1,
+				"sourceQuote": "Continue Clopidogrel 75 mg OD.",
+				"confidence": 0.92
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Atorvastatin", "strength": "20 mg", "frequency": "HS" },
+				"page": 1,
+				"sourceQuote": "Continue Atorvastatin 20 mg HS.",
+				"confidence": 0.92
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Follow-up: 6 months (12/12/2025).", "date": "2025-12-12" },
+				"page": 1,
+				"sourceQuote": "Follow-up: 6 months (12/12/2025).",
+				"confidence": 0.9
+			}
+		]
+	},
+	"neurologist-c-consultation-2025-12.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2025-12-12",
+		"providerName": "Neurologist C (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "allergy",
+				"value": { "substance_as_written": "Sulfa drugs", "reaction_as_written": "Rash" },
+				"page": 1,
+				"sourceQuote": "Allergy: sulfa drugs (rash)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Clopidogrel", "strength": "75 mg", "frequency": "OD" },
+				"page": 1,
+				"sourceQuote": "Continue Clopidogrel 75 mg OD.",
+				"confidence": 0.92
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Follow-up: 6 months (12/06/2026).", "date": "2026-06-12" },
+				"page": 1,
+				"sourceQuote": "Follow-up: 6 months (12/06/2026).",
+				"confidence": 0.9
+			}
+		]
+	},
+	"neurologist-c-consultation-2026-06.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2026-06-15",
+		"providerName": "Neurologist C (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "advice",
+				"value": { "text": "Walks with a stick. Needs help on stairs." },
+				"page": 1,
+				"sourceQuote": "Walks with a stick. Needs help on stairs.",
+				"confidence": 0.9
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Continue same medicines." },
+				"page": 1,
+				"sourceQuote": "Continue same medicines.",
+				"confidence": 0.9
+			}
+		]
+	},
+	"lab-d-report-2025-09.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2025-09-10",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "7.9",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2025-09-10"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 7.9 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Haemoglobin",
+					"value": "13.2",
+					"unit": "g/dL",
+					"reference_range_as_printed": "13.0 - 17.0",
+					"sample_date": "2025-09-10"
+				},
+				"page": 1,
+				"sourceQuote": "Haemoglobin: 13.2 g/dL (13.0 - 17.0)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Total WBC",
+					"value": "7800",
+					"unit": "/cumm",
+					"reference_range_as_printed": "4000 - 11000",
+					"sample_date": "2025-09-10"
+				},
+				"page": 1,
+				"sourceQuote": "Total WBC: 7800 /cumm (4000 - 11000)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Platelets",
+					"value": "2.4",
+					"unit": "lakh/cumm",
+					"reference_range_as_printed": "1.5 - 4.5",
+					"sample_date": "2025-09-10"
+				},
+				"page": 1,
+				"sourceQuote": "Platelets: 2.4 lakh/cumm (1.5 - 4.5)",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lab-d-report-2026-01.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2026-01-12",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "7.6",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2026-01-12"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 7.6 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Total cholesterol",
+					"value": "182",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "< 200",
+					"sample_date": "2026-01-12"
+				},
+				"page": 1,
+				"sourceQuote": "Total cholesterol: 182 mg/dL (< 200)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "LDL cholesterol",
+					"value": "104",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "< 100",
+					"flag_as_printed": "H",
+					"sample_date": "2026-01-12"
+				},
+				"page": 1,
+				"sourceQuote": "LDL cholesterol: 104 mg/dL (< 100) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HDL cholesterol",
+					"value": "42",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "> 40",
+					"sample_date": "2026-01-12"
+				},
+				"page": 1,
+				"sourceQuote": "HDL cholesterol: 42 mg/dL (> 40)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Triglycerides",
+					"value": "160",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "< 150",
+					"flag_as_printed": "H",
+					"sample_date": "2026-01-12"
+				},
+				"page": 1,
+				"sourceQuote": "Triglycerides: 160 mg/dL (< 150) H",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lab-d-report-2026-04.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2026-04-14",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Serum creatinine",
+					"value": "1.2",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "0.7 - 1.3",
+					"sample_date": "2026-04-14"
+				},
+				"page": 1,
+				"sourceQuote": "Serum creatinine: 1.2 mg/dL (0.7 - 1.3)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "eGFR",
+					"value": "64",
+					"unit": "mL/min/1.73m2",
+					"reference_range_as_printed": "> 60",
+					"sample_date": "2026-04-14"
+				},
+				"page": 1,
+				"sourceQuote": "eGFR: 64 mL/min/1.73m2 (> 60)",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lab-d-report-2026-07.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2026-07-08",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "7.5",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2026-07-08"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 7.5 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lab-d-report-2026-10.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2026-10-02",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "7.4",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2026-10-02"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 7.4 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "LDL cholesterol",
+					"value": "92",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "< 100",
+					"sample_date": "2026-10-02"
+				},
+				"page": 1,
+				"sourceQuote": "LDL cholesterol: 92 mg/dL (< 100)",
+				"confidence": 0.95
+			}
+		]
+	},
+	"pharmacy-bill-2025-04.pdf": {
+		"documentType": "bill",
+		"documentDate": "2025-04-21",
+		"providerName": "Pharmacy P (synthetic)",
+		"providerKind": "pharmacy",
+		"language": "en",
+		"facts": []
+	},
+	"pharmacy-bill-2025-11.pdf": {
+		"documentType": "bill",
+		"documentDate": "2025-11-05",
+		"providerName": "Pharmacy P (synthetic)",
+		"providerKind": "pharmacy",
+		"language": "en",
+		"facts": []
+	},
+	"pharmacy-bill-2026-08.pdf": {
+		"documentType": "bill",
+		"documentDate": "2026-08-21",
+		"providerName": "Pharmacy P (synthetic)",
+		"providerKind": "pharmacy",
+		"language": "en",
+		"facts": []
+	},
+	"physiotherapy-note-2025-05.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2025-05-10",
+		"providerName": "Physiotherapy F (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "advice",
+				"value": { "text": "Walks with a stick, needs supervision on stairs." },
+				"page": 1,
+				"sourceQuote": "Walks with a stick, needs supervision on stairs.",
+				"confidence": 0.9
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Home exercises: 20 minutes twice a day." },
+				"page": 1,
+				"sourceQuote": "Home exercises: 20 minutes twice a day.",
+				"confidence": 0.9
+			}
+		]
+	},
+	"physiotherapy-note-2026-02.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2026-02-14",
+		"providerName": "Physiotherapy F (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "advice",
+				"value": { "text": "Walks with a stick indoors and outdoors." },
+				"page": 1,
+				"sourceQuote": "Walks with a stick indoors and outdoors.",
+				"confidence": 0.9
+			}
+		]
+	},
+	"gp-clinic-b-tamil-advice-2026-05.pdf": {
+		"documentType": "other",
+		"documentDate": "2026-05-10",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "ta",
+		"facts": [
+			{
+				"kind": "advice",
+				"value": { "text": "Uppu kuraivaaga saappidavum." },
+				"page": 1,
+				"sourceQuote": "Uppu kuraivaaga saappidavum.",
+				"confidence": 0.85
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Dhinamum kaalai nadai payirchi seiyavum." },
+				"page": 1,
+				"sourceQuote": "Dhinamum kaalai nadai payirchi seiyavum.",
+				"confidence": 0.85
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Maathiraigalai thavaramal saappidavum." },
+				"page": 1,
+				"sourceQuote": "Maathiraigalai thavaramal saappidavum.",
+				"confidence": 0.85
+			}
+		]
+	}
+}
