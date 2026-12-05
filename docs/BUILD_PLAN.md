@@ -49,7 +49,7 @@ Contracts the foundation creates so the five agents never wait on each other:
 
 - **Database driver:** Neon serverless `Pool` in production; **PGlite** (`@electric-sql/pglite`, dev dependency) when `DATABASE_URL` starts with `pglite:` (`pglite:memory` for tests, `pglite:./.data/db` for local dev). Same Drizzle schema and migrations.
 - **Storage:** S3 adapter in production. A local-disk adapter under `.data/storage` only when the bucket is not configured **and** `NODE_ENV !== 'production'`; production fails fast without a bucket.
-- **Jobs:** no separate worker host. Uploads are processed inline after upload, and a Vercel Cron calls `GET /api/jobs/process` every 5 minutes with `Authorization: Bearer <CRON_SECRET>` (Vercel Cron sends GET, so the endpoint must export `GET`) to retry queued or failed jobs. `scripts/processing-worker.ts` is dropped.
+- **Jobs:** no separate worker host. Uploads are processed inline after upload, and a Vercel Cron calls `GET /api/jobs/process` once a day at 21:30 UTC (03:00 IST; Vercel Hobby allows only daily crons, upgrade to Pro for every 5 minutes) with `Authorization: Bearer <CRON_SECRET>` (Vercel Cron sends GET, so the endpoint must export `GET`) to retry queued or failed jobs. `scripts/processing-worker.ts` is dropped.
 - **Rate limits:** a `care_rate_limit` table (key, window start, count) with a fixed-window helper. It works on serverless with no extra service.
 - **Health check:** `GET /api/health` reports database reachability and the build version, with no data.
 - **CI:** `.github/workflows/ci.yml` runs check, lint, unit tests, integration tests (PGlite) and Playwright end-to-end tests (PGlite, local storage, `DEMO_MODE`).
