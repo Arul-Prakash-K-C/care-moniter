@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 import type { RequestEvent } from '@sveltejs/kit';
 import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { recordAuditEvent } from '$lib/server/audit';
-import { realEmail } from '$lib/server/auth';
+import { realEmail, requireRecentVerification } from '$lib/server/auth';
 import { requireCircleAccess } from '$lib/server/care/access';
 import { currentCircleId, formValues } from '$lib/server/care/circles';
 import { getServerEnv } from '$lib/server/config/env';
@@ -271,6 +271,8 @@ export const memberFormActions = {
 			await currentCircleId(db, event),
 			'member.manage'
 		);
+		// A stolen or leftover owner session must not add or remove people.
+		requireRecentVerification(event);
 		const values = await formValues(event.request);
 		const invite = await inviteMember(db, {
 			circleId: access.circleId,
@@ -292,6 +294,8 @@ export const memberFormActions = {
 			await currentCircleId(db, event),
 			'member.manage'
 		);
+		// A stolen or leftover owner session must not add or remove people.
+		requireRecentVerification(event);
 		const values = await formValues(event.request);
 		await removeMember(db, {
 			circleId: access.circleId,

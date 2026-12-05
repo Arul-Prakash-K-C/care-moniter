@@ -179,7 +179,7 @@
 	{:else}
 		<Card>
 			<h2 class="mb-3 text-base font-bold">4. {tr('stepInvite')}</h2>
-			<InviteForm lang={data.lang} />
+			<InviteForm lang={data.lang} phone={data.user.phone} email={data.user.email} />
 		</Card>
 		<Button href="/app" size="lg" variant="secondary" class="w-full">{tr('finish')}</Button>
 	{/if}

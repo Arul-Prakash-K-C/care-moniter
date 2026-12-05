@@ -173,12 +173,12 @@ export const circle = {
 	},
 	reverifyTitle: { en: 'Confirm it is you', ta: 'நீங்கள்தான் என உறுதி செய்யவும்' },
 	reverifyHelp: {
-		en: 'For your safety, we send a new code to your phone before export or delete.',
-		ta: 'உங்கள் பாதுகாப்பிற்காக, ஏற்றுமதி அல்லது நீக்கும் முன் உங்கள் கைபேசிக்குப் புதிய குறியீடு அனுப்புவோம்.'
+		en: 'For your safety, we send a new code to your phone before export, delete or member changes.',
+		ta: 'உங்கள் பாதுகாப்பிற்காக, ஏற்றுமதி, நீக்குதல் அல்லது உறுப்பினர் மாற்றங்களுக்கு முன் உங்கள் கைபேசிக்குப் புதிய குறியீடு அனுப்புவோம்.'
 	},
 	reverifyHelpEmail: {
-		en: 'For your safety, we send a new code to your email before export or delete.',
-		ta: 'உங்கள் பாதுகாப்பிற்காக, ஏற்றுமதி அல்லது நீக்கும் முன் உங்கள் மின்னஞ்சலுக்குப் புதிய குறியீடு அனுப்புவோம்.'
+		en: 'For your safety, we send a new code to your email before export, delete or member changes.',
+		ta: 'உங்கள் பாதுகாப்பிற்காக, ஏற்றுமதி, நீக்குதல் அல்லது உறுப்பினர் மாற்றங்களுக்கு முன் உங்கள் மின்னஞ்சலுக்குப் புதிய குறியீடு அனுப்புவோம்.'
 	},
 	verifyAndContinue: { en: 'Verify and continue', ta: 'சரிபார்த்துத் தொடர்' },
 	verified: {

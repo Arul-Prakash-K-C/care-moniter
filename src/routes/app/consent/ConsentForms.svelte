@@ -118,7 +118,7 @@
 						inputmode="numeric"
 						autocomplete="one-time-code"
 						maxlength="6"
-						pattern="[0-9]{6}"
+						pattern={'[0-9]{6}'}
 						required
 						aria-invalid={errorMessage ? 'true' : undefined}
 						aria-describedby={errorMessage ? 'consent-error' : undefined}

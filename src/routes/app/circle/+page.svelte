@@ -8,6 +8,7 @@
 	import PageHeader from '$lib/components/ui/page-header.svelte';
 	import { t } from '$lib/i18n';
 	import { circle } from '$lib/i18n/circle';
+	import Reverify from '../settings/Reverify.svelte';
 	import InviteForm from './InviteForm.svelte';
 
 	let { data } = $props();
@@ -24,20 +25,26 @@
 	let modalOpen = $state(false);
 	let pending = $state(false);
 	let errorMessage = $state('');
+	// Removing needs a recent OTP sign-in; the re-verify step shows in the modal, then retry.
+	let reverify = $state(false);
+	let notice = $state('');
 
 	function askRemove(member: Member) {
 		removing = member;
 		errorMessage = '';
+		notice = '';
 		modalOpen = true;
 	}
 
 	const remove: SubmitFunction = () => {
 		pending = true;
 		errorMessage = '';
+		notice = '';
 		return async ({ result, update }) => {
 			pending = false;
 			if (result.type === 'failure') {
-				errorMessage = String(result.data?.message ?? tr('genericError'));
+				if (result.data?.reverify && (data.user.phone || data.user.email)) reverify = true;
+				else errorMessage = String(result.data?.message ?? tr('genericError'));
 				return;
 			}
 			if (result.type === 'error') {
@@ -90,7 +97,7 @@
 		<Card>
 			<h2 class="mb-3 text-base font-bold">{tr('inviteTitle')}</h2>
 			{#if data.canManage}
-				<InviteForm lang={data.lang} />
+				<InviteForm lang={data.lang} phone={data.user.phone} email={data.user.email} />
 			{:else}
 				<p class="text-sm text-[var(--sc-muted)]">{tr('ownerOnlyMembers')}</p>
 			{/if}
@@ -104,6 +111,22 @@
 	title={removing?.status === 'invited' ? tr('cancelInvite') : tr('remove')}
 >
 	<p class="text-sm">{tr('removeConfirm')}</p>
+	{#if reverify}
+		<div class="mt-3">
+			<Reverify
+				lang={data.lang}
+				phone={data.user.phone}
+				email={data.user.email}
+				onverified={() => {
+					reverify = false;
+					notice = tr('verified');
+				}}
+			/>
+		</div>
+	{/if}
+	{#if notice}
+		<p role="status" class="mt-3 text-sm font-semibold text-teal-800">{notice}</p>
+	{/if}
 	{#if errorMessage}
 		<p role="alert" class="mt-3 text-sm font-semibold text-rose-700">{errorMessage}</p>
 	{/if}
@@ -113,7 +136,7 @@
 		>
 		<form method="POST" action="?/remove" use:enhance={remove}>
 			<input type="hidden" name="memberId" value={removing?.id ?? ''} />
-			<Button type="submit" variant="danger" disabled={pending}>
+			<Button type="submit" variant="danger" disabled={pending || reverify}>
 				{pending
 					? tr('removing')
 					: removing?.status === 'invited'

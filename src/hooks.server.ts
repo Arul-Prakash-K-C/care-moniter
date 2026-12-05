@@ -80,6 +80,9 @@ export const handleError: HandleServerError = ({ error, event, status, message }
 			errorName: error instanceof Error ? error.name : typeof error
 		});
 		if (dev) console.error(error);
+		// Config errors name variables only, never values: log them so a broken deploy says what is missing.
+		else if (error instanceof Error && error.message.startsWith('Invalid server configuration'))
+			console.error(error.message);
 	}
 	return { message: errorMessage, requestId: event.locals.requestId };
 };

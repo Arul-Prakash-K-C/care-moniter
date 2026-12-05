@@ -109,7 +109,7 @@
 				bind:value={pin}
 				inputmode="numeric"
 				autocomplete="one-time-code"
-				pattern="[0-9]{4}"
+				pattern={'[0-9]{4}'}
 				maxlength="4"
 				required
 				aria-label={l('enterPin')}

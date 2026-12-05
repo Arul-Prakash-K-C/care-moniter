@@ -5,9 +5,11 @@
 	import Button from '$lib/components/ui/button.svelte';
 	import { t, type Lang } from '$lib/i18n';
 	import { circle } from '$lib/i18n/circle';
+	import Reverify from '../settings/Reverify.svelte';
 
-	// Used by /app/onboarding (step 4) and /app/circle. Both pages expose `?/invite`.
-	let { lang }: { lang: Lang } = $props();
+	// Used by /app/onboarding (step 4) and /app/circle. Both pages expose `?/invite`, which needs
+	// a recent OTP sign-in; when it is older the re-verify step shows here and the owner retries.
+	let { lang, phone, email }: { lang: Lang; phone: string | null; email: string | null } = $props();
 	const tr = (key: keyof typeof circle) => t(circle, key, lang);
 
 	let channel = $state<'phone' | 'email'>('phone');
@@ -15,16 +17,20 @@
 	let errorMessage = $state('');
 	let whatsApp = $state('');
 	let mail = $state('');
+	let reverify = $state(false);
+	let notice = $state('');
 
 	const submit: SubmitFunction = () => {
 		pending = true;
 		errorMessage = '';
 		whatsApp = '';
 		mail = '';
+		notice = '';
 		return async ({ result, update }) => {
 			pending = false;
 			if (result.type === 'failure') {
-				errorMessage = String(result.data?.message ?? tr('genericError'));
+				if (result.data?.reverify && (phone || email)) reverify = true;
+				else errorMessage = String(result.data?.message ?? tr('genericError'));
 				return;
 			}
 			if (result.type === 'error') {
@@ -88,9 +94,12 @@
 			/>
 		{/if}
 	</label>
-	<Button type="submit" size="lg" class="w-full sm:w-auto" disabled={pending}>
+	<Button type="submit" size="lg" class="w-full sm:w-auto" disabled={pending || reverify}>
 		{pending ? tr('inviting') : tr('invite')}
 	</Button>
+	{#if notice}
+		<p role="status" class="text-sm font-semibold text-teal-800">{notice}</p>
+	{/if}
 	{#if errorMessage}
 		<p id="invite-error" role="alert" class="text-sm font-semibold text-rose-700">{errorMessage}</p>
 	{/if}
@@ -113,3 +122,17 @@
 		</div>
 	{/if}
 </form>
+<!-- Outside the invite form: Reverify has its own form, and forms cannot nest. -->
+{#if reverify}
+	<div class="mt-3">
+		<Reverify
+			{lang}
+			{phone}
+			{email}
+			onverified={() => {
+				reverify = false;
+				notice = tr('verified');
+			}}
+		/>
+	</div>
+{/if}

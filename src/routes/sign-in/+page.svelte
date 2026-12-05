@@ -208,7 +208,7 @@
 						inputmode="numeric"
 						autocomplete="one-time-code"
 						maxlength="6"
-						pattern="[0-9]{6}"
+						pattern={'[0-9]{6}'}
 						required
 						bind:value={code}
 						aria-invalid={errorMessage ? 'true' : undefined}

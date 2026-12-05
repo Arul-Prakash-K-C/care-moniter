@@ -29,10 +29,18 @@ async function outcome(promise: Promise<unknown>) {
 	}
 }
 
-const invite = (user: { id: string } | undefined, phone: string) =>
-	outcome(circleRoute.actions.invite(fakeEvent({ user, formData: { phone } }) as never));
-const remove = (user: { id: string } | undefined, memberId: string) =>
-	outcome(circleRoute.actions.remove(fakeEvent({ user, formData: { memberId } }) as never));
+// fakeEvent's session defaults to a fresh OTP sign-in; pass stale() for one older than 10 minutes.
+const stale = () => new Date(Date.now() - 11 * 60 * 1000);
+const invite = (user: { id: string } | undefined, phone: string, sessionCreatedAt?: Date) =>
+	outcome(
+		circleRoute.actions.invite(fakeEvent({ user, sessionCreatedAt, formData: { phone } }) as never)
+	);
+const remove = (user: { id: string } | undefined, memberId: string, sessionCreatedAt?: Date) =>
+	outcome(
+		circleRoute.actions.remove(
+			fakeEvent({ user, sessionCreatedAt, formData: { memberId } }) as never
+		)
+	);
 
 beforeAll(async () => {
 	db = await createTestDb();
@@ -70,7 +78,37 @@ describe('invite by phone', () => {
 		expect((await invite({ id: owner.id }, contributor.phoneNumber!)).returned?.status).toBe(409);
 	});
 
+	it('needs a recent OTP sign-in: refused (nothing stored) with an old session, allowed with a fresh one', async () => {
+		const phone = '+919811177788';
+		const refused = await invite({ id: owner.id }, phone, stale());
+		expect(refused.returned?.status).toBe(403);
+		expect(refused.returned?.data).toMatchObject({ reverify: true });
+		const stored = () =>
+			db
+				.select()
+				.from(careCircleMember)
+				.where(eq(careCircleMember.invitedPhoneHash, hashPhone(phone)));
+		expect(await stored()).toHaveLength(0);
+		expect((await invite({ id: owner.id }, phone)).returned).toMatchObject({ invited: true });
+		expect(await stored()).toHaveLength(1);
+	});
+
+	it('the onboarding invite action needs a recent OTP sign-in too', async () => {
+		const result = await outcome(
+			onboarding.actions.invite(
+				fakeEvent({
+					user: { id: owner.id },
+					sessionCreatedAt: stale(),
+					formData: { phone: '+919811177799' }
+				}) as never
+			)
+		);
+		expect(result.returned?.data).toMatchObject({ reverify: true });
+	});
+
 	it('is owner only: contributor 403, non-member 404, signed out 401', async () => {
+		// The role check comes first: a contributor gets 403, not a re-verify prompt.
+		expect((await invite({ id: contributor.id }, '98111 00000', stale())).status).toBe(403);
 		expect((await invite({ id: contributor.id }, '98111 00000')).status).toBe(403);
 		const stranger = await createUser(db);
 		expect((await invite({ id: stranger.id }, '98111 00000')).status).toBe(404);
@@ -141,6 +179,17 @@ describe('members list and removal', () => {
 		const helper = await createUser(db);
 		const member = await addMember(db, circleId, helper.id);
 		expect((await remove({ id: contributor.id }, member.id)).status).toBe(403);
+		expect((await remove({ id: owner.id }, member.id)).returned).toEqual({ removed: true });
+		expect(await getActiveMembership(db, helper.id)).toBeNull();
+	});
+
+	it('needs a recent OTP sign-in: refused (still a member) with an old session, allowed with a fresh one', async () => {
+		const helper = await createUser(db);
+		const member = await addMember(db, circleId, helper.id);
+		const refused = await remove({ id: owner.id }, member.id, stale());
+		expect(refused.returned?.status).toBe(403);
+		expect(refused.returned?.data).toMatchObject({ reverify: true });
+		expect(await getActiveMembership(db, helper.id)).toEqual({ circleId, role: 'contributor' });
 		expect((await remove({ id: owner.id }, member.id)).returned).toEqual({ removed: true });
 		expect(await getActiveMembership(db, helper.id)).toBeNull();
 	});
