@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { PDFDocument } from 'pdf-lib';
 import type { Database } from '$lib/server/db';
 import {
@@ -331,7 +331,13 @@ describe('simulated ABDM import', () => {
 		const [document] = await db
 			.select()
 			.from(careDocument)
-			.where(eq(careDocument.source, 'simulated_abdm'));
+			// The test above may already have imported scripts/simulated-abdm-bundle.json.
+			.where(
+				and(
+					eq(careDocument.source, 'simulated_abdm'),
+					eq(careDocument.title, bundle!.documents[0].title)
+				)
+			);
 		expect(document).toMatchObject({
 			circleId,
 			documentType: 'lab_report',

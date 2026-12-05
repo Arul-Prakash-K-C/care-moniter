@@ -37,3 +37,7 @@ Without 2 and 3 the demo still runs on pre-extracted facts and typed voice notes
 - The app refuses to start in production without a database, bucket and auth secret (enforced in `config/env.ts`).
 - All CI jobs green; the security review checklist in `MASTER_PROMPT.md` section 15 ticked.
 - Upload, share, revoke and emergency-card flows tried once on the production URL with a synthetic patient, then that circle deleted.
+
+## Email sign-in (Resend)
+
+Resend is a sign-in channel alongside WhatsApp: set `RESEND_API_KEY` and `EMAIL_FROM` (for example `CareThread <codes@your-domain>`). With Resend set, alerts also go to an email owner when WhatsApp is not configured. A production deployment needs Resend or WhatsApp, or it fails at startup. Sending to anyone other than the Resend account owner needs the sender's domain (the one in `EMAIL_FROM`) verified in Resend (SPF and DKIM DNS records).

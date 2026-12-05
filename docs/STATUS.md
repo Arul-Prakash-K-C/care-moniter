@@ -43,6 +43,7 @@ Known issues and next steps:
 - shortcut: pdf-lib has no custom-font support without `@pdf-lib/fontkit` (not installed), so Caveat and Noto Sans Tamil are **not** embedded: prescriptions use Times Bold Italic as the handwriting stand-in and the Tamil page is transliterated. Add fontkit and the OFL fonts under `scripts/fonts/` to fix.
 - `encounterGaps` exists twice (`completeness.ts` for the pipeline, `timeline.ts` for record views) with different inputs; merge when either changes.
 - The demo path types the voice-note transcript; recording needs a microphone and a Sarvam key and is not automated.
+- **`tests/e2e/demo-path.spec.ts` does not pass yet** (smoke and email sign-in pass). On the laptop project it gets through upload, review, "Taking today?", the voice note, the PDF, creating the share and opening the link, then fails at step 9: no `role="alert"` with "Wrong PIN" after the wrong PIN. On the phone project the sign-in sometimes stays on `/sign-in` and the navigation sweep hits `net::ERR_ABORTED` on a redirecting page. Fix these before calling M10 done.
 - Phase 4 (independent security review) is next.
 
 ## Contracts (paths and signatures other agents rely on)
@@ -149,3 +150,12 @@ npm run dev                   # sign in with +919000000001 / 246810
 - Schema additions beyond MASTER_PROMPT section 6: `care_patient.pinned_tests` (pinned tests for the brief), `care_fact.original_value` (the extracted value kept when an owner corrects it), `care_alert.message` (the in-app alert text), `care_share_access.event` value `reviewed` ("Mark reviewed"), and `care_audit_event.request_id`. `care_audit_event.circle_id` is nullable (`ON DELETE SET NULL`) so content-free audit rows survive circle deletion. `care_document_page` and `care_processing_job` also carry `circle_id`.
 - `unpdf` was added to the dependencies because `document-text-extractor.ts` needs it for the PDF text layer.
 - Better Auth rate limiting (10 requests per minute on phone-number routes) is off in `vite dev`, as in SymphoCare.
+
+## Email sign-in (2026-12-05)
+
+- Sign in by phone or email: Better Auth `emailOTP` plugin (6 digits, 5 minutes, 5 attempts, 10 requests per minute like phone). The account is created on first verification. Codes go out through `src/lib/server/integrations/resend.ts` (Resend REST API, built-in fetch). A failed send returns 502 and leaves no usable code.
+- `DEMO_MODE`: `priya@example.com` and `karthik@example.com` accept `246810` and nothing is sent. They are separate accounts from the phone users (no account linking), so they land on onboarding.
+- Invites by phone or email. Migration `drizzle/0001_email_invites.sql` adds `care_circle_member.invited_email_hash` (HMAC of the lowercased email). **Run `npm run db:migrate` on production.**
+- Alerts: WhatsApp for a phone owner when configured, else email when Resend is configured, else in-app. The throttle is unchanged.
+- Env: `RESEND_API_KEY` and `EMAIL_FROM` set together; production refuses to start without Resend or WhatsApp (with the OTP template).
+- Export and delete re-verification works for email accounts (code by email).

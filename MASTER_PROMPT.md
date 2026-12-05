@@ -302,7 +302,7 @@ Also provide:
 
 ## 11. Other screens
 
-- `/sign-in`: phone number, then a 6-digit OTP. New users go to `/app/onboarding`.
+- `/sign-in`: Phone | Email toggle; phone number or email address, then a 6-digit OTP (email codes via Resend; no passwords). New users go to `/app/onboarding`. A person who uses both gets two separate accounts (no account linking yet).
 - `/app/onboarding`, in four steps:
   1. Create the circle.
   2. Fill in the patient profile.
@@ -314,7 +314,7 @@ Also provide:
 - `/app/medicines`: Taking / Unconfirmed / Stopped tabs, the "Taking today?" checklist, and history per medicine.
 - `/app/labs`: table by test, with a sparkline trend for repeated tests and values as printed.
 - `/app/conditions`: conditions and allergies, with an "add allergy" form (caregiver-sourced) and "confirm no known allergies".
-- `/app/circle`: invite by phone (WhatsApp invite link), list members, remove a contributor.
+- `/app/circle`: invite by phone (WhatsApp invite link) or by email (mailto link), list members, remove a contributor.
 - `/app/consent`: current consent, history, withdraw. Withdrawing disables all shares and the emergency card.
 - `/app/metrics`: two timed tasks (start and stop buttons): `build_brief` and `find_five_facts` (allergies, current medicines, blood-thinning medicine, previous stroke date, last HbA1c), in `paper` or `app` mode. Each run records facts found, questions asked and an effort rating from 1 to 5, and the page shows a comparison table. This is how the demo shows less time, effort and uncertainty.
 - `/app/settings`:

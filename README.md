@@ -27,18 +27,19 @@ PGlite allows one process at a time: stop `npm run dev` before `db:migrate` or `
 
 ### Environment variables
 
-| Variable                                                                          | Needed for               | Notes                                                                                                   |
-| --------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                                    | always                   | `pglite:./.data/db` locally, `pglite:memory` in tests, a Neon pooled URL in production                  |
-| `BETTER_AUTH_SECRET`                                                              | always                   | 32+ characters; also keys phone hashes and share sessions                                               |
-| `BETTER_AUTH_URL`, `PUBLIC_APP_URL`                                               | always                   | the app's origin                                                                                        |
-| `DEMO_MODE`                                                                       | demo                     | `true`: OTP 246810 for the demo phones, seed facts when no AI provider is set. Refused in production    |
-| `PROCESS_INLINE`                                                                  | uploads                  | `true`: read uploads in the request; the cron retries failures                                          |
-| `CRON_SECRET`                                                                     | `/api/jobs/process`      | Vercel Cron sends it as a Bearer token; without it the endpoint refuses                                 |
-| `STORAGE_*`                                                                       | production               | private S3-compatible bucket; unset outside production means local disk under `.data/storage`           |
-| `DOCUMENT_INTELLIGENCE_PROVIDER`, `DOCUMENT_INTELLIGENCE_MODEL`, `GEMINI_API_KEY` | live extraction          | `gemini` or `unavailable` (default). `unavailable` with `DEMO_MODE=true` uses `scripts/seed-facts.json` |
-| `SARVAM_API_KEY`                                                                  | voice-note transcription | without it the caregiver types the note                                                                 |
-| `META_WHATSAPP_*`, `META_GRAPH_API_*`                                             | WhatsApp OTP and alerts  | without them alerts are in-app only and only the demo phones can sign in                                |
+| Variable                                                                          | Needed for                           | Notes                                                                                                   |
+| --------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                                    | always                               | `pglite:./.data/db` locally, `pglite:memory` in tests, a Neon pooled URL in production                  |
+| `BETTER_AUTH_SECRET`                                                              | always                               | 32+ characters; also keys phone hashes and share sessions                                               |
+| `BETTER_AUTH_URL`, `PUBLIC_APP_URL`                                               | always                               | the app's origin                                                                                        |
+| `DEMO_MODE`                                                                       | demo                                 | `true`: OTP 246810 for the demo phones, seed facts when no AI provider is set. Refused in production    |
+| `PROCESS_INLINE`                                                                  | uploads                              | `true`: read uploads in the request; the cron retries failures                                          |
+| `CRON_SECRET`                                                                     | `/api/jobs/process`                  | Vercel Cron sends it as a Bearer token; without it the endpoint refuses                                 |
+| `STORAGE_*`                                                                       | production                           | private S3-compatible bucket; unset outside production means local disk under `.data/storage`           |
+| `DOCUMENT_INTELLIGENCE_PROVIDER`, `DOCUMENT_INTELLIGENCE_MODEL`, `GEMINI_API_KEY` | live extraction                      | `gemini` or `unavailable` (default). `unavailable` with `DEMO_MODE=true` uses `scripts/seed-facts.json` |
+| `SARVAM_API_KEY`                                                                  | voice-note transcription             | without it the caregiver types the note                                                                 |
+| `META_WHATSAPP_*`, `META_GRAPH_API_*`                                             | WhatsApp OTP and alerts              | without them alerts are in-app only and only the demo phones can sign in                                |
+| `RESEND_API_KEY`, `EMAIL_FROM`                                                    | email sign-in codes and email alerts | set both or neither. Production needs Resend or WhatsApp configured, or it refuses to start             |
 
 Accounts and keys for live AI and production: [docs/PREREQUISITES.md](docs/PREREQUISITES.md).
 
@@ -50,6 +51,8 @@ With `DEMO_MODE=true` and the seed loaded:
 | ------- | --------------- | -------- | ---------------------------------------- |
 | Priya   | `+919000000001` | `246810` | owner (daughter, lawful guardian)        |
 | Karthik | `+919000000002` | `246810` | contributor (upload, view, brief, notes) |
+
+Sign in by phone or by email (the **Email** tab on `/sign-in`). With `DEMO_MODE=true`, `priya@example.com` and `karthik@example.com` accept `246810` and no email is sent. They are separate email accounts with no circle yet (phone and email accounts are not linked), so they land on onboarding.
 
 The patient is **S. Raman** (synthetic, 64, male, Coimbatore). Clinicians and the emergency card need no account: they use the share link with its PIN, or the card's QR.
 

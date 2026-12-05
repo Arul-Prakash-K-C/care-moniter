@@ -17,6 +17,7 @@ import {
 } from '$lib/server/db/schema/care';
 import { recordAuditEvent } from '$lib/server/audit';
 import { AppError } from '$lib/server/errors';
+import { hasGrantedConsent } from '$lib/server/care/consent';
 import { normalizeFilename, validateUpload } from '$lib/server/files/validation';
 import {
 	careStorageKey,
@@ -170,6 +171,8 @@ export async function createUploadedDocument(
 	access: CircleAccess,
 	input: { files: File[]; title?: string; source: UploadSource }
 ) {
+	if (!(await hasGrantedConsent(db, access.circleId)))
+		throw new AppError('CONFLICT', 'Consent is needed before adding records. Record it on the Consent page.');
 	const files = input.files.filter((file) => file.size > 0 || file.name);
 	if (!files.length) throw new AppError('VALIDATION_ERROR', 'Choose at least one file or photo.');
 	if (files.length > MAX_UPLOAD_FILES)
@@ -573,6 +576,8 @@ export async function importSimulatedAbdm(
 	access: CircleAccess,
 	bundle: SimulatedAbdmBundle
 ) {
+	if (!(await hasGrantedConsent(db, access.circleId)))
+		throw new AppError('CONFLICT', 'Consent is needed before adding records. Record it on the Consent page.');
 	const existing = await db
 		.select({ title: careDocument.title })
 		.from(careDocument)
