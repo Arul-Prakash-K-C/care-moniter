@@ -1,7 +1,8 @@
 import { createHmac } from 'node:crypto';
 import type { RequestEvent } from '@sveltejs/kit';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, or } from 'drizzle-orm';
 import { recordAuditEvent } from '$lib/server/audit';
+import { realEmail } from '$lib/server/auth';
 import { requireCircleAccess } from '$lib/server/care/access';
 import { currentCircleId, formValues } from '$lib/server/care/circles';
 import { getServerEnv } from '$lib/server/config/env';
@@ -27,9 +28,23 @@ export function hashPhone(phone: string) {
 	return createHmac('sha256', appSecret()).update(`phone:${phone}`).digest('hex');
 }
 
+/** Keyed hash of a lowercased email, for the same reason as hashPhone. */
+export function hashEmail(email: string) {
+	return createHmac('sha256', appSecret())
+		.update(`email:${email.trim().toLowerCase()}`)
+		.digest('hex');
+}
+
+const emailPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+
 /** "•••• 3210": enough for the owner to recognise a member, never the full number. */
 export function maskPhone(phone: string | null) {
 	return phone ? `•••• ${phone.slice(-4)}` : null;
+}
+
+/** "p•••@example.com" for an email account. */
+export function maskEmail(email: string | null) {
+	return email ? `${email.slice(0, 1)}•••@${email.split('@')[1] ?? ''}` : null;
 }
 
 export async function listMembers(db: Database, circleId: string) {
@@ -40,7 +55,8 @@ export async function listMembers(db: Database, circleId: string) {
 			role: careCircleMember.role,
 			status: careCircleMember.status,
 			createdAt: careCircleMember.createdAt,
-			phone: user.phoneNumber
+			phone: user.phoneNumber,
+			email: user.email
 		})
 		.from(careCircleMember)
 		.leftJoin(user, eq(user.id, careCircleMember.userId))
@@ -51,26 +67,36 @@ export async function listMembers(db: Database, circleId: string) {
 			)
 		)
 		.orderBy(asc(careCircleMember.createdAt));
-	return rows.map(({ phone, ...row }) => ({ ...row, phoneMasked: maskPhone(phone) }));
+	return rows.map(({ phone, email, ...row }) => ({
+		...row,
+		phoneMasked: maskPhone(phone),
+		emailMasked: maskEmail(realEmail(email))
+	}));
 }
 
 /**
- * Invites a contributor by phone. Only a keyed hash of the phone is stored; the invite becomes
- * an active membership when that phone signs in (activatePendingInvites).
+ * Invites a contributor by phone or, when `email` is given, by email. Only a keyed hash of the
+ * phone or email is stored; the invite becomes an active membership when that person signs in
+ * with it (activatePendingInvites).
  */
 export async function inviteMember(
 	db: Database,
-	input: { circleId: string; invitedBy: string; phone: string; requestId?: string }
+	input: { circleId: string; invitedBy: string; phone?: string; email?: string; requestId?: string }
 ) {
-	const phone = toE164(input.phone ?? '');
-	if (!phone)
+	const byEmail = Boolean(input.email?.trim());
+	const email = byEmail ? input.email!.trim().toLowerCase() : null;
+	const phone = byEmail ? null : toE164(input.phone ?? '');
+	if (byEmail && (!email || !emailPattern.test(email) || !realEmail(email)))
+		throw new AppError('VALIDATION_ERROR', 'Enter an email address, for example name@example.com.');
+	if (!byEmail && !phone)
 		throw new AppError('VALIDATION_ERROR', 'Enter a mobile number, for example 98765 43210.');
-	const phoneHash = hashPhone(phone);
+	const phoneHash = phone ? hashPhone(phone) : null;
+	const emailHash = email ? hashEmail(email) : null;
 
 	const [existingUser] = await db
 		.select({ id: user.id })
 		.from(user)
-		.where(eq(user.phoneNumber, phone))
+		.where(email ? eq(user.email, email) : eq(user.phoneNumber, phone!))
 		.limit(1);
 	if (existingUser) {
 		const [member] = await db
@@ -93,11 +119,17 @@ export async function inviteMember(
 			and(
 				eq(careCircleMember.circleId, input.circleId),
 				eq(careCircleMember.status, 'invited'),
-				eq(careCircleMember.invitedPhoneHash, phoneHash)
+				emailHash
+					? eq(careCircleMember.invitedEmailHash, emailHash)
+					: eq(careCircleMember.invitedPhoneHash, phoneHash!)
 			)
 		)
 		.limit(1);
-	if (pending) throw new AppError('CONFLICT', 'This number has already been invited.');
+	if (pending)
+		throw new AppError(
+			'CONFLICT',
+			email ? 'This email has already been invited.' : 'This number has already been invited.'
+		);
 
 	const [invite] = await db
 		.insert(careCircleMember)
@@ -107,6 +139,7 @@ export async function inviteMember(
 			role: 'contributor',
 			status: 'invited',
 			invitedPhoneHash: phoneHash,
+			invitedEmailHash: emailHash,
 			invitedBy: input.invitedBy
 		})
 		.returning({ id: careCircleMember.id });
@@ -118,7 +151,7 @@ export async function inviteMember(
 		resourceId: invite.id,
 		requestId: input.requestId
 	});
-	return { id: invite.id, phone };
+	return { id: invite.id, phone, email };
 }
 
 /** A WhatsApp "click to chat" link the owner sends themselves. No health content, no token. */
@@ -127,27 +160,33 @@ export function whatsAppInviteLink(phone: string, appUrl: string) {
 	return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
 }
 
+/** The email twin of whatsAppInviteLink: a mailto: link the owner sends from their own mail app. */
+export function emailInviteLink(email: string, appUrl: string) {
+	const body = `You have been added to a CareThread family circle. Sign in with this email address to join: ${appUrl.replace(/\/$/, '')}/sign-in`;
+	return `mailto:${encodeURIComponent(email).replace('%40', '@')}?subject=${encodeURIComponent('CareThread invite')}&body=${encodeURIComponent(body)}`;
+}
+
 /**
- * Turns every pending invite for this phone into an active contributor membership for
+ * Turns every pending invite for this phone or email into an active contributor membership for
  * `userId`. Called on the invitee's first visit after sign-in (the app layout sends users
  * without a circle to onboarding, whose load calls this). Returns the circles joined.
  */
 export async function activatePendingInvites(
 	db: Database,
 	userId: string,
-	phone: string | null,
+	contact: { phone?: string | null; email?: string | null },
 	requestId?: string
 ) {
-	if (!phone) return [];
+	const matches = [
+		...(contact.phone ? [eq(careCircleMember.invitedPhoneHash, hashPhone(contact.phone))] : []),
+		...(contact.email ? [eq(careCircleMember.invitedEmailHash, hashEmail(contact.email))] : [])
+	];
+	if (!matches.length) return [];
 	const invites = await db
 		.select({ id: careCircleMember.id, circleId: careCircleMember.circleId })
 		.from(careCircleMember)
 		.where(
-			and(
-				eq(careCircleMember.status, 'invited'),
-				isNull(careCircleMember.userId),
-				eq(careCircleMember.invitedPhoneHash, hashPhone(phone))
-			)
+			and(eq(careCircleMember.status, 'invited'), isNull(careCircleMember.userId), or(...matches))
 		);
 	const joined: string[] = [];
 	for (const invite of invites) {
@@ -237,12 +276,13 @@ export const memberFormActions = {
 			circleId: access.circleId,
 			invitedBy: access.userId,
 			phone: values.phone,
+			email: values.email,
 			requestId: event.locals.requestId
 		});
-		return {
-			invited: true as const,
-			whatsApp: whatsAppInviteLink(invite.phone, getServerEnv().PUBLIC_APP_URL)
-		};
+		const appUrl = getServerEnv().PUBLIC_APP_URL;
+		return invite.email
+			? { invited: true as const, mail: emailInviteLink(invite.email, appUrl) }
+			: { invited: true as const, whatsApp: whatsAppInviteLink(invite.phone!, appUrl) };
 	},
 
 	async remove(event: RequestEvent) {

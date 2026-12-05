@@ -9,8 +9,15 @@ const PRIYA = '+919000000001';
 const DEMO_OTP = '246810';
 const DISCHARGE = 'hospital-a-discharge-summary-2025-03';
 
+/** Navigates and waits for the dev server to finish loading modules, so forms are hydrated. */
+async function open(page: Page, url: string) {
+	const response = await page.goto(url);
+	await page.waitForLoadState('networkidle');
+	return response;
+}
+
 async function signIn(page: Page, phone: string) {
-	await page.goto('/sign-in?next=%2Fapp');
+	await open(page, '/sign-in?next=%2Fapp');
 	await page.getByLabel('Mobile number').fill(phone);
 	await page.getByRole('button', { name: 'Send code' }).click();
 	await page.getByLabel('6-digit code').fill(DEMO_OTP);
@@ -31,7 +38,7 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 
 	// 2. Upload 3 pages (a three-page synthetic discharge summary).
 	const record = syntheticRecords.find((item) => item.key === DISCHARGE)!;
-	await page.goto('/app/upload');
+	await open(page, '/app/upload');
 	await page.locator('input[type="file"][accept*="application/pdf"]').setInputFiles({
 		name: `${DISCHARGE}.pdf`,
 		mimeType: 'application/pdf',
@@ -43,7 +50,7 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 	await expect(page.getByText('Tab. Clopidogrel').first()).toBeVisible();
 
 	// 3. Confirm 2 review items.
-	await page.goto('/app/review');
+	await open(page, '/app/review');
 	const confirm = page.getByRole('button', { name: 'Confirm', exact: true });
 	const before = await confirm.count();
 	expect(before).toBeGreaterThanOrEqual(2);
@@ -53,7 +60,7 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 	}
 
 	// 4. Tick "Taking today?".
-	await page.goto('/app/medicines');
+	await open(page, '/app/medicines');
 	await expect(page.getByRole('heading', { name: 'Taking today?' })).toBeVisible();
 	const taking = page.getByRole('button', { name: 'Yes, taking' });
 	const unticked = await taking.count();
@@ -63,7 +70,7 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 
 	// 5. The voice note: recording needs a microphone, so the transcript is typed (the same field
 	// the transcription fills for the caregiver to edit).
-	await page.goto('/app/brief');
+	await open(page, '/app/brief');
 	await page
 		.getByLabel('Note', { exact: true })
 		.fill('Appa fell in the bathroom at 9 pm. Speech slurred.');
@@ -79,7 +86,7 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 	expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
 
 	// 7. Create a share (brief and the source pages it cites).
-	await page.goto('/app/share');
+	await open(page, '/app/share');
 	await page.getByLabel('Label (where it is going)').fill(label);
 	await page.getByLabel('Brief and the source pages it cites').check();
 	await page.getByRole('button', { name: 'Create link' }).click();
@@ -92,7 +99,7 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 	// 8. Open /s/<token> in a new context (the clinician's phone: no account, no cookies).
 	const clinicianContext = await browser.newContext();
 	const clinician = await clinicianContext.newPage();
-	await clinician.goto(url);
+	await open(clinician, url);
 
 	// 9. A wrong PIN, then the right PIN.
 	const wrong = pin === '0000' ? '1111' : '0000';
@@ -121,7 +128,7 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 	await expect(clinician.getByText(/Note sent/)).toBeVisible();
 
 	// 12. Back as Priya: the access log and the alert.
-	await page.goto('/app/share');
+	await open(page, '/app/share');
 	const share = page
 		.getByRole('listitem')
 		.filter({ has: page.getByRole('heading', { name: label }) });
@@ -132,19 +139,19 @@ test('the demo path: upload, review, brief, share, clinician view, revoke, emerg
 	// 13. Revoke the share; the link returns 410.
 	await share.getByRole('button', { name: 'Revoke' }).click();
 	await expect(share.getByText('Revoked', { exact: true })).toBeVisible();
-	const gone = await clinician.goto(url);
+	const gone = await open(clinician, url);
 	expect(gone?.status()).toBe(410);
 	await expect(clinician.getByText('This link has expired')).toBeVisible();
 	await clinicianContext.close();
 
 	// 14. Open the emergency card.
-	await page.goto('/app/emergency-card');
+	await open(page, '/app/emergency-card');
 	const rotate = page.getByRole('button', { name: 'Rotate QR' });
 	if (await rotate.isVisible()) await rotate.click();
 	else await page.getByRole('button', { name: 'Create card' }).click();
-	const open = page.getByRole('link', { name: 'Open card' });
-	await expect(open).toBeVisible();
-	await page.goto((await open.getAttribute('href'))!);
+	const cardLink = page.getByRole('link', { name: 'Open card' });
+	await expect(cardLink).toBeVisible();
+	await open(page, (await cardLink.getAttribute('href'))!);
 	await expect(page).toHaveURL(/\/e\/[A-Za-z0-9_-]+$/);
 	await expect(page.getByText('S. Raman').first()).toBeVisible();
 });
@@ -157,7 +164,7 @@ test('every screen in the navigation opens without an error', async ({ page }, t
 		.evaluateAll((links) => [...new Set(links.map((link) => link.getAttribute('href')!))]);
 	expect(hrefs.length).toBeGreaterThanOrEqual(15);
 	for (const href of hrefs) {
-		const response = await page.goto(href);
+		const response = await open(page, href);
 		expect(response?.status(), href).toBeLessThan(400);
 		await expect(page.locator('h1').first(), href).toBeVisible();
 	}

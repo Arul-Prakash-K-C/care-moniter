@@ -17,8 +17,8 @@ export const load = async (event) => {
 	const db = getDb();
 	const membership = await getActiveMembership(db, user.id);
 	if (!membership) {
-		// An invited family member's first sign-in: join the circle that invited this phone.
-		const joined = await activatePendingInvites(db, user.id, user.phone, event.locals.requestId);
+		// An invited family member's first sign-in: join the circle that invited this phone or email.
+		const joined = await activatePendingInvites(db, user.id, user, event.locals.requestId);
 		if (joined.length) redirect(303, '/app');
 		return { step: 'circle' as const };
 	}

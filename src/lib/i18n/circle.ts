@@ -115,6 +115,15 @@ export const circle = {
 		ta: 'அவர் பங்களிப்பாளராகச் சேருவார்: பதிவுகளைச் சேர்க்க, பார்க்க, அவசரச் சுருக்கம் உருவாக்க முடியும். உண்மைகளைச் சரிபார்க்க, முழுப் பதிவுகளைப் பகிர அல்லது வட்டத்தை மாற்ற முடியாது.'
 	},
 	invitePhone: { en: 'Their mobile number', ta: 'அவரின் கைபேசி எண்' },
+	inviteEmail: { en: 'Their email address', ta: 'அவரின் மின்னஞ்சல் முகவரி' },
+	inviteBy: { en: 'Invite by', ta: 'அழைக்கும் வழி' },
+	inviteByPhone: { en: 'Phone', ta: 'கைபேசி' },
+	inviteByEmail: { en: 'Email', ta: 'மின்னஞ்சல்' },
+	invitedEmail: {
+		en: 'Invited. They join when they sign in with this email address.',
+		ta: 'அழைக்கப்பட்டார். இந்த மின்னஞ்சல் முகவரியில் உள்நுழையும்போது சேருவார்.'
+	},
+	sendEmail: { en: 'Send the invite by email', ta: 'அழைப்பை மின்னஞ்சலில் அனுப்பு' },
 	invite: { en: 'Invite', ta: 'அழை' },
 	inviting: { en: 'Inviting…', ta: 'அழைக்கிறது…' },
 	invited: {
@@ -166,6 +175,10 @@ export const circle = {
 	reverifyHelp: {
 		en: 'For your safety, we send a new code to your phone before export or delete.',
 		ta: 'உங்கள் பாதுகாப்பிற்காக, ஏற்றுமதி அல்லது நீக்கும் முன் உங்கள் கைபேசிக்குப் புதிய குறியீடு அனுப்புவோம்.'
+	},
+	reverifyHelpEmail: {
+		en: 'For your safety, we send a new code to your email before export or delete.',
+		ta: 'உங்கள் பாதுகாப்பிற்காக, ஏற்றுமதி அல்லது நீக்கும் முன் உங்கள் மின்னஞ்சலுக்குப் புதிய குறியீடு அனுப்புவோம்.'
 	},
 	verifyAndContinue: { en: 'Verify and continue', ta: 'சரிபார்த்துத் தொடர்' },
 	verified: {

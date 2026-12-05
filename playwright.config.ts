@@ -7,6 +7,9 @@ export default defineConfig({
 	testMatch: '**/*.spec.ts',
 	fullyParallel: false,
 	workers: 1,
+	// The dev server compiles each route on first visit, which can take longer than 5 s.
+	expect: { timeout: 15_000 },
+	timeout: 60_000,
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
 	use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
 	projects: [

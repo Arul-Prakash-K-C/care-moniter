@@ -89,13 +89,13 @@ describe('invite activation on first sign-in', () => {
 		expect(result).toMatchObject({ status: 303, location: '/app' });
 		expect(await getActiveMembership(db, invitee.id)).toEqual({ circleId, role: 'contributor' });
 		// Running it again finds nothing more to activate.
-		expect(await activatePendingInvites(db, invitee.id, phone)).toEqual([]);
+		expect(await activatePendingInvites(db, invitee.id, { phone })).toEqual([]);
 	});
 
 	it('does nothing for a phone with no invite, or no phone', async () => {
 		const other = await createUser(db);
-		expect(await activatePendingInvites(db, other.id, other.phoneNumber)).toEqual([]);
-		expect(await activatePendingInvites(db, other.id, null)).toEqual([]);
+		expect(await activatePendingInvites(db, other.id, { phone: other.phoneNumber })).toEqual([]);
+		expect(await activatePendingInvites(db, other.id, { phone: null })).toEqual([]);
 		expect(await getActiveMembership(db, other.id)).toBeNull();
 	});
 
@@ -104,7 +104,7 @@ describe('invite activation on first sign-in', () => {
 		const person = await createUser(db, phone);
 		const old = await addMember(db, circleId, person.id, 'contributor', 'removed');
 		await invite({ id: owner.id }, phone);
-		expect(await activatePendingInvites(db, person.id, phone)).toEqual([circleId]);
+		expect(await activatePendingInvites(db, person.id, { phone })).toEqual([circleId]);
 		const rows = await db
 			.select()
 			.from(careCircleMember)

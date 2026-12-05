@@ -459,7 +459,7 @@ export const careAlert = pgTable(
 		id: id(),
 		circleId: circleRef(),
 		kind: text('kind').notNull(),
-		channel: text('channel', { enum: ['whatsapp', 'in_app'] }).notNull(),
+		channel: text('channel', { enum: ['whatsapp', 'email', 'in_app'] }).notNull(),
 		/** Never health content: initials, times and labels only (see care/alerts.ts). */
 		message: text('message').notNull(),
 		sentAt: ts('sent_at'),

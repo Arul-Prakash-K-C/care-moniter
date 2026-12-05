@@ -74,7 +74,7 @@
 										formatDate(member.createdAt)
 									)}
 								{:else}
-									{member.phoneMasked ?? ''}
+									{member.phoneMasked ?? member.emailMasked ?? ''}
 								{/if}
 							</p>
 						</div>

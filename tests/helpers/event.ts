@@ -2,7 +2,7 @@ import type { RequestEvent } from '@sveltejs/kit';
 
 type FakeEventOptions = {
 	/** Signed-in user; omit for a signed-out request. */
-	user?: { id: string; phone?: string | null };
+	user?: { id: string; phone?: string | null; email?: string | null };
 	/** Session `createdAt` (time of the last OTP check). Defaults to now. */
 	sessionCreatedAt?: Date;
 	cookies?: Record<string, string>;
@@ -39,7 +39,13 @@ export function fakeEvent(options: FakeEventOptions = {}) {
 		route: { id: options.routeId ?? null },
 		locals: {
 			requestId: 'test-request',
-			user: options.user ? { id: options.user.id, phone: options.user.phone ?? null } : null,
+			user: options.user
+				? {
+						id: options.user.id,
+						phone: options.user.phone ?? null,
+						email: options.user.email ?? null
+					}
+				: null,
 			session: options.user
 				? { id: 'test-session', createdAt: now, expiresAt: new Date(now.getTime() + 864e5) }
 				: null

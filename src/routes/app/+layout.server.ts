@@ -14,13 +14,13 @@ export const load = async (event) => {
 	if (!membership) {
 		// An invited family member lands in the circle on whatever /app route they open first.
 		// Page loads run alongside this one and saw no membership yet, so reload the same URL.
-		const joined = await activatePendingInvites(db, user.id, user.phone, event.locals.requestId);
+		const joined = await activatePendingInvites(db, user.id, user, event.locals.requestId);
 		if (joined.length) redirect(303, event.url.pathname + event.url.search);
 	}
 	const onboarding = event.url.pathname === '/app/onboarding';
 	if (!membership && !onboarding) redirect(303, '/app/onboarding');
 	return {
-		user: { id: user.id, phone: user.phone },
+		user: { id: user.id, phone: user.phone, email: user.email },
 		circleId: membership?.circleId ?? null,
 		role: membership?.role ?? null,
 		lang: getLang(event)

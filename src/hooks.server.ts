@@ -1,7 +1,7 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { building, dev } from '$app/environment';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
-import { getAuth } from '$lib/server/auth';
+import { getAuth, realEmail } from '$lib/server/auth';
 import { AppError } from '$lib/server/errors';
 import { safeLog } from '$lib/server/logging';
 import { requestContextStorage } from '$lib/server/request-context';
@@ -41,7 +41,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 		const result = await auth.api.getSession({ headers: event.request.headers });
 		if (result) {
 			const phone = (result.user as { phoneNumber?: string | null }).phoneNumber ?? null;
-			event.locals.user = { id: result.user.id, phone };
+			event.locals.user = { id: result.user.id, phone, email: realEmail(result.user.email) };
 			event.locals.session = {
 				id: result.session.id,
 				createdAt: new Date(result.session.createdAt),

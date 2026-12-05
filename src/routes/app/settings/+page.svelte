@@ -135,10 +135,11 @@
 			<h2 class="mb-1 text-base font-bold">{tr('exportTitle')}</h2>
 			<p class="mb-3 text-sm text-[var(--sc-muted)]">{tr('exportHelp')}</p>
 			{#if data.canManageData}
-				{#if exportReverify && data.user.phone}
+				{#if exportReverify && (data.user.phone || data.user.email)}
 					<Reverify
 						lang={data.lang}
 						phone={data.user.phone}
+						email={data.user.email}
 						onverified={() => {
 							exportReverify = false;
 							void runExport();
@@ -198,10 +199,11 @@
 				bind:value={confirmText}
 			/>
 		</label>
-		{#if deleteReverify && data.user.phone}
+		{#if deleteReverify && (data.user.phone || data.user.email)}
 			<Reverify
 				lang={data.lang}
 				phone={data.user.phone}
+				email={data.user.email}
 				onverified={() => {
 					deleteReverify = false;
 					deleteError = tr('verified');

@@ -4,9 +4,15 @@
 	import { t, type Lang } from '$lib/i18n';
 	import { circle } from '$lib/i18n/circle';
 
-	// A fresh OTP sign-in on the user's own phone. Verifying creates a new session, which is what
-	// requireRecentVerification checks; then the caller retries the export or delete.
-	let { lang, phone, onverified }: { lang: Lang; phone: string; onverified: () => void } = $props();
+	// A fresh OTP sign-in on the user's own phone or email (whichever the account uses). Verifying
+	// creates a new session, which is what requireRecentVerification checks; then the caller
+	// retries the export or delete.
+	let {
+		lang,
+		phone,
+		email,
+		onverified
+	}: { lang: Lang; phone: string | null; email: string | null; onverified: () => void } = $props();
 	const tr = (key: keyof typeof circle) => t(circle, key, lang);
 
 	let sent = $state(false);
@@ -18,7 +24,9 @@
 		pending = true;
 		errorMessage = '';
 		try {
-			const { error } = await authClient.phoneNumber.sendOtp({ phoneNumber: phone });
+			const { error } = phone
+				? await authClient.phoneNumber.sendOtp({ phoneNumber: phone })
+				: await authClient.emailOtp.sendVerificationOtp({ email: email ?? '', type: 'sign-in' });
 			if (error) errorMessage = error.message ?? tr('genericError');
 			else sent = true;
 		} catch {
@@ -37,7 +45,9 @@
 		pending = true;
 		errorMessage = '';
 		try {
-			const { error } = await authClient.phoneNumber.verify({ phoneNumber: phone, code });
+			const { error } = phone
+				? await authClient.phoneNumber.verify({ phoneNumber: phone, code })
+				: await authClient.signIn.emailOtp({ email: email ?? '', otp: code });
 			if (error) errorMessage = error.message ?? tr('genericError');
 			else onverified();
 		} catch {
@@ -50,7 +60,7 @@
 
 <div class="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
 	<p class="text-sm font-semibold">{tr('reverifyTitle')}</p>
-	<p class="text-sm">{tr('reverifyHelp')}</p>
+	<p class="text-sm">{tr(phone ? 'reverifyHelp' : 'reverifyHelpEmail')}</p>
 	{#if !sent}
 		<Button onclick={send} disabled={pending}>{pending ? tr('sendingCode') : tr('sendCode')}</Button
 		>

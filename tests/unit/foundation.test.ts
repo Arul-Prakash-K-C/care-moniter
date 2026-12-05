@@ -47,7 +47,9 @@ describe('env validation', () => {
 		BETTER_AUTH_SECRET: 'x'.repeat(32),
 		STORAGE_BUCKET: 'b',
 		STORAGE_ACCESS_KEY_ID: 'k',
-		STORAGE_SECRET_ACCESS_KEY: 's'
+		STORAGE_SECRET_ACCESS_KEY: 's',
+		RESEND_API_KEY: 're_test',
+		EMAIL_FROM: 'CareThread <codes@example.com>'
 	};
 
 	it('accepts a complete production configuration', () => {
@@ -58,7 +60,9 @@ describe('env validation', () => {
 		['DATABASE_URL', { DATABASE_URL: 'pglite:memory' }],
 		['BETTER_AUTH_SECRET', { BETTER_AUTH_SECRET: undefined }],
 		['STORAGE_BUCKET', { STORAGE_BUCKET: undefined }],
-		['DEMO_MODE', { DEMO_MODE: 'true' }]
+		['DEMO_MODE', { DEMO_MODE: 'true' }],
+		['RESEND_API_KEY', { RESEND_API_KEY: undefined, EMAIL_FROM: undefined }],
+		['EMAIL_FROM', { EMAIL_FROM: 'not an address' }]
 	])('refuses production without a valid %s, naming only the variable', (name, patch) => {
 		expect(() => parseServerEnv({ ...prod, ...patch })).toThrow(name);
 	});

@@ -3,8 +3,11 @@ declare global {
 	namespace App {
 		interface Locals {
 			requestId: string;
-			/** Signed-in caregiver; `phone` is E.164 and must never be logged. */
-			user: { id: string; phone: string | null } | null;
+			/**
+			 * Signed-in caregiver: a phone account (`phone` is E.164) or an email account (`email`,
+			 * lowercased). Neither may ever be logged.
+			 */
+			user: { id: string; phone: string | null; email: string | null } | null;
 			/** `createdAt` is the time of the last OTP verification (see requireRecentVerification). */
 			session: { id: string; createdAt: Date; expiresAt: Date } | null;
 		}
