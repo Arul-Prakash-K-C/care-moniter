@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin 'daisyui' {
+	themes: false;
+}
+
+:root {
+	color-scheme: light;
+	font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+	color: #18312e;
+	background: #f5f7f3;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	--sc-ink: #18312e;
+	--sc-muted: #71827b;
+	--sc-border: #dfe8e1;
+	--sc-surface: #ffffff;
+	--sc-primary: #0b766d;
+	/* Coral: allergies, gaps and expiry only. */
+	--ct-alert: #d4452e;
+}
+
+* {
+	box-sizing: border-box;
+}
+body {
+	margin: 0;
+	min-width: 320px;
+	background: #f5f7f3;
+}
+/* In the base layer so colour utilities on links (e.g. a white-on-teal button) still apply. */
+@layer base {
+	a {
+		color: inherit;
+	}
+	/* 16px inputs stop iOS from zooming in on focus. */
+	input,
+	select,
+	textarea {
+		font-size: 16px;
+	}
+}
+:focus-visible {
+	outline: 3px solid rgb(11 118 109 / 45%);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+		animation-duration: 0.01ms !important;
+	}
+}
+
+/* Popup backdrops: the page behind must not scroll while one is open. */
+html:has(.fixed.inset-0[class*='bg-slate-900/']) {
+	overflow: hidden;
+}

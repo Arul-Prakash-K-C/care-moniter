@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareThread AITHON Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a plan document for a hackathon team and judges, calm and clinical
+   IDEA a care thread: one teal line that ties scattered records to the Visit Brief a clinician reads
+   PICTURE the route from paper pile to scan to checked facts to the one-screen Emergency Brief, drawn on the thread
+   COLOUR SymphoCare deep teal field, white page, mint surfaces, coral only for emergency and gaps
+   TYPE Plus Jakarta Sans display + Inter text
+   LAYOUT teal band holding title, verdict and the route; sticky section links; sections each with their own shape */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1716);--ink:light-dark(#18312e,#e4efeb);--muted:light-dark(#5d716a,#9db3ab);
+--line:light-dark(#dfe8e1,#22332f);--soft:light-dark(#eef6f2,#13221f);--card:light-dark(#ffffff,#13201e);
+--teal:light-dark(#0b766d,#2fb3a5);--deep:light-dark(#0a524c,#0a2c29);--mint:#9fd9cc;--coral:light-dark(#d4452e,#ff7a63);--coralsoft:light-dark(#fdeeea,#3a1c17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:10px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--teal)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.hero{background:var(--deep);color:#f2fbf8}
+.hero .lede{font-size:18px;max-width:64ch;color:#cfe9e2;margin-top:14px}
+.hero .lede b{color:#fff}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin:24px 0 30px}
+.fg{border-top:2px solid var(--mint);padding-top:8px}
+.fg b{display:block;font:800 clamp(28px,3.4vw,40px)/1 "Plus Jakarta Sans",sans-serif;color:#fff}
+.fg span{font-size:14px;color:#cfe9e2}
+.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.7fr);gap:14px;align-items:stretch}
+.route::before{content:"";position:absolute;left:4%;right:20%;top:84px;height:3px;background:var(--mint);border-radius:2px}
+.st{position:relative;background:#f7fcfa;color:#18312e;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.st svg{width:100%;height:110px}
+.st .n{font:700 13px Inter;color:#0b766d}
+.st h3{font-size:16px;margin:0}
+.st p{font-size:14px;margin:0;color:#3f5852}
+.brief{background:#fff;color:#18312e;border-radius:16px;padding:16px 18px;box-shadow:0 0 0 6px rgba(159,217,204,.35)}
+.bh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid #dfe8e1;padding-bottom:8px;margin-bottom:8px}
+.bh b{font:800 18px "Plus Jakarta Sans",sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#e3f3ee;color:#0b766d;white-space:nowrap}
+.tag.c{background:#fdeeea;color:#c13d27}
+.bl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:2px 10px;font-size:14px;padding:5px 0;border-bottom:1px dashed #e4ece7}
+.bl dt{color:#5d716a}.bl dd{margin:0}
+.bl dd small{color:#0b766d;font-weight:600}
+.bl.al dd{color:#c13d27;font-weight:600}
+.bnote{font-size:13px;color:#5d716a;margin-top:8px}
+.sample{font-size:13px;color:#a9d6cb;margin-top:12px}
+nav.scroll{position:relative;display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;z-index:5}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:8px 12px;border-radius:99px;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--soft);color:var(--teal);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+section.band{border-bottom:1px solid var(--line)}
+section.alt{background:var(--soft)}
+.sub{color:var(--muted);font-size:17px;margin-bottom:22px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel ul{margin:0;padding-left:18px}.panel li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td b{font-weight:600}
+.pain td:first-child{font:800 18px "Plus Jakarta Sans";color:var(--teal);width:2.4em}
+.mx th,.mx td{text-align:center;white-space:nowrap;font-size:14px;padding:8px 6px}
+.mx th:first-child,.mx td:first-child{text-align:left;white-space:normal;min-width:12em;position:sticky;left:0;background:var(--bg)}
+.y{color:var(--teal);font-weight:700}.p{color:var(--muted);font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.chips button{font:600 14px Inter;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.chips button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.fmod{margin-bottom:14px}
+.fmod h3{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.fmod h3 span{font:500 13px Inter;color:var(--muted)}
+.fi{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.ph{font-size:12px;font-weight:700;padding:3px 0;border-radius:6px;text-align:center;height:fit-content;white-space:nowrap}
+.ph.MVP{background:var(--teal);color:#fff}.ph.P2{background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal)}.ph.Later{border:1px solid var(--line);color:var(--muted)}
+.arch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;position:relative}
+.ly{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--teal);border-radius:12px;padding:14px;position:relative}
+.ly:not(:last-child)::after{content:"";position:absolute;right:-15px;top:50%;border:7px solid transparent;border-left:9px solid var(--teal)}
+.ly ul{margin:6px 0 0;padding-left:16px;font-size:14px}
+.ly.cl{border-top-color:var(--coral)}
+.base{margin-top:14px;background:var(--teal);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;text-align:center}
+.code{font:13px/1.6 ui-monospace,Consolas,monospace;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.two li code,.panel code{font-size:13px;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.reuse{border-top:4px solid var(--teal)}.gap{border-top:4px solid var(--coral)}
+.fz{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,2fr);gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.meter.lo i{background:var(--coral)}
+.fz small{color:var(--muted);display:block}
+.tl{position:relative;padding-top:26px}
+.tlax{position:absolute;top:0;left:9.5em;right:0;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.tr{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.tr .lab{font-size:14px;font-weight:600}
+.trk{position:relative;height:36px;background:var(--soft);border-radius:8px}
+.trk i{position:absolute;top:0;bottom:0;background:var(--teal);border-radius:8px;color:#fff;font:600 12px/36px Inter;font-style:normal;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdesc{font-size:14px;color:var(--muted);margin:-2px 0 12px 9.5em}
+.ok{color:var(--teal);font-weight:600}.sim{color:var(--coral);font-weight:600}
+ol.demo{counter-reset:d;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+ol.demo li{counter-increment:d;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px 14px 52px;position:relative;font-size:15px}
+ol.demo li::before{content:counter(d);position:absolute;left:14px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font:700 14px/28px Inter;text-align:center}
+.notice{border-left:4px solid var(--coral);background:var(--coralsoft);padding:12px 16px;border-radius:0 10px 10px 0;font-size:15px}
+footer{background:var(--deep);color:#cfe9e2;font-size:14px}
+@media(max-width:1000px){.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before{display:none}.brief{grid-column:1/-1}.arch{grid-template-columns:repeat(2,minmax(0,1fr))}.ly::after{display:none}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.route,.g2,.g3,.arch{grid-template-columns:minmax(0,1fr)}.fz{grid-template-columns:minmax(0,1fr) 6em}.fz>div:last-child{grid-column:1/-1}.tr{grid-template-columns:minmax(0,1fr)}.tlax{left:0}.tdesc{margin-left:0}
+table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:12px}.pain td:first-child{width:auto}}
+@media(prefers-reduced-motion:no-preference){.route::before{transform-origin:left;animation:draw 1.6s ease-out both}@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <h1>CareThread: a family's records, ready for the ER in under a minute</h1>
+  <p class="lede">For AITHON '26 we build one end-to-end task: <b>a daughter caring for her father after a stroke</b> turns records from four providers into a checked, source-linked history, then hands an <b>emergency doctor at a hospital that has never seen him</b> a one-screen brief through a QR code and PIN. It is a separate app that copies SymphoCare's proven OCR, storage, consent and audit modules.</p>
+  <div class="figs">
+   <div class="fg"><b>39.2%</b><span>of chronic-disease outpatients left some or all records at home [1]</span></div>
+   <div class="fg"><b>19.9%</b><span>of the records they brought had illegible notes [1]</span></div>
+   <div class="fg"><b>32.8%</b><span>had diagnosis, medicines, care advice and follow-up all present [1]</span></div>
+  </div>
+  <div class="route" aria-label="CareThread flow from paper records to the emergency brief">
+   <div class="st"><span class="n">1 · Capture</span>
+    <svg viewBox="0 0 160 110" aria-hidden="true"><rect x="38" y="30" width="70" height="72" rx="4" fill="#d9e9e3" transform="rotate(-8 73 66)"/><rect x="46" y="22" width="70" height="74" rx="4" fill="#fff" stroke="#9fc9bd" transform="rotate(5 81 59)"/><rect x="42" y="16" width="72" height="78" rx="4" fill="#fff" stroke="#0b766d"/><g stroke="#9fb5ad" stroke-width="3" stroke-linecap="round"><path d="M52 32h40M52 44h52M52 56h30"/><path d="M52 70c8-6 14 6 22 0s14 6 24-2" fill="none" stroke="#5d716a"/></g><rect x="96" y="56" width="40" height="50" rx="7" fill="#18312e"/><rect x="100" y="61" width="32" height="38" rx="3" fill="#2fb3a5"/></svg>
+    <h3>Paper and PDFs</h3><p>Scan, upload, WhatsApp, voice note.</p></div>
+   <div class="st"><span class="n">2 · Understand</span>
+    <svg viewBox="0 0 160 110" aria-hidden="true"><rect x="26" y="14" width="64" height="84" rx="4" fill="#fff" stroke="#9fc9bd"/><g stroke="#cfdcd6" stroke-width="3" stroke-linecap="round"><path d="M36 30h44M36 42h36M36 54h44M36 66h28M36 78h40"/></g><rect x="32" y="48" width="52" height="12" rx="3" fill="#0b766d" opacity=".18"/><path d="M90 54h18" stroke="#0b766d" stroke-width="3"/><path d="M104 48l8 6-8 6" fill="none" stroke="#0b766d" stroke-width="3"/><rect x="114" y="30" width="36" height="12" rx="6" fill="#0b766d"/><rect x="114" y="48" width="30" height="12" rx="6" fill="#2fb3a5"/><rect x="114" y="66" width="34" height="12" rx="6" fill="#d4452e"/></svg>
+    <h3>Facts with sources</h3><p>Type, provider, date and fields extracted, each tied to its page.</p></div>
+   <div class="st"><span class="n">3 · Check</span>
+    <svg viewBox="0 0 160 110" aria-hidden="true"><rect x="40" y="8" width="80" height="98" rx="12" fill="#18312e"/><rect x="46" y="18" width="68" height="80" rx="5" fill="#fff"/><g font-family="Inter" font-size="8" fill="#18312e"><circle cx="56" cy="34" r="6" fill="#0b766d"/><path d="M53 34l2 2 4-4" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="66" y="30" width="40" height="7" rx="3" fill="#dfe8e1"/><circle cx="56" cy="54" r="6" fill="#0b766d"/><path d="M53 54l2 2 4-4" stroke="#fff" stroke-width="1.6" fill="none"/><rect x="66" y="50" width="34" height="7" rx="3" fill="#dfe8e1"/><circle cx="56" cy="74" r="6" fill="none" stroke="#d4452e" stroke-width="2"/><rect x="66" y="70" width="38" height="7" rx="3" fill="#fdeeea"/></g></svg>
+    <h3>Caregiver confirms</h3><p>Unclear handwriting and "taking today" medicines are checked.</p></div>
+   <div class="st"><span class="n">4 · Hand over</span>
+    <svg viewBox="0 0 160 110" aria-hidden="true"><rect x="22" y="18" width="62" height="62" rx="6" fill="#fff" stroke="#0b766d" stroke-width="2"/><g fill="#18312e"><rect x="30" y="26" width="16" height="16"/><rect x="60" y="26" width="16" height="16"/><rect x="30" y="56" width="16" height="16"/><rect x="52" y="50" width="6" height="6"/><rect x="62" y="58" width="6" height="6"/><rect x="70" y="66" width="6" height="6"/><rect x="52" y="66" width="6" height="6"/></g><g fill="#fff"><rect x="34" y="30" width="8" height="8"/><rect x="64" y="30" width="8" height="8"/><rect x="34" y="60" width="8" height="8"/></g><circle cx="118" cy="40" r="14" fill="#0b766d"/><path d="M96 98c2-24 12-34 22-34s20 10 22 34z" fill="#0b766d"/><rect x="108" y="70" width="20" height="5" rx="2" fill="#fff"/><text x="22" y="100" font-family="Inter" font-size="12" font-weight="700" fill="#0b766d">PIN · 24 h</text></svg>
+    <h3>QR, link, PIN</h3><p>The doctor needs no app. Every opening is logged and alerted.</p></div>
+   <div class="brief" role="figure" aria-label="Sample emergency visit brief">
+    <div class="bh"><div><b>S. Raman, 64 M</b><br><span style="font-size:13px;color:#5d716a">Emergency brief · shared by Priya (daughter)</span></div><span class="tag c">Expires in 23 h</span></div>
+    <dl style="margin:0">
+     <div class="bl al"><dt>Allergies</dt><dd>Sulfa drugs <small>✓ family-verified</small></dd></div>
+     <div class="bl"><dt>Blood thinning</dt><dd>Clopidogrel 75 mg, once daily · Neurologist C, 12 Jun 2025 <small>source</small></dd></div>
+     <div class="bl"><dt>Conditions</dt><dd>Ischaemic stroke, left weakness, Mar 2025 (Hospital A) · Type 2 diabetes · Hypertension</dd></div>
+     <div class="bl"><dt>Other medicines</dt><dd>Metformin 500 mg twice daily · Telmisartan 40 mg · Atorvastatin 20 mg</dd></div>
+     <div class="bl"><dt>Last results</dt><dd>HbA1c 7.4% · Lab D, 2 Oct 2026 <small>source</small></dd></div>
+     <div class="bl"><dt>Last seen normal</dt><dd>22:50 tonight · Tamil voice note, transcribed</dd></div>
+     <div class="bl"><dt>Gaps</dt><dd><span class="tag c">1 medicine unreadable</span> GP prescription, 14 Aug 2026</dd></div>
+    </dl>
+    <p class="bnote">Prepared by the family from their records. Not a clinical record.</p>
+   </div>
+  </div>
+  <p class="sample">All names, providers and values are synthetic, for the demo.</p>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#pain">Pain points</a><a href="#expect">Expectations</a><a href="#moment">User &amp; moment</a><a href="#features">Features</a><a href="#roles">Roles &amp; logins</a><a href="#arch">Architecture</a><a href="#stack">Stack</a><a href="#symphocare">SymphoCare fit</a><a href="#custom">Customisation</a><a href="#trust">Privacy</a><a href="#real">Real vs simulated</a><a href="#feasible">Feasibility</a><a href="#plan">Build plan</a><a href="#demo">Demo</a>
+</nav>
+
+<main>
+<section class="band" id="pain"><div class="wrap">
+ <h2>Twelve pain points, each with a product answer</h2>
+ <p class="sub">The first five come straight from the brief's evidence. The rest come from what happens when care moves to a new provider.</p>
+ <div class="scroll"><table class="pain stack"><thead><tr><th>#</th><th>Pain point</th><th>Evidence</th><th>What CareThread does</th></tr></thead><tbody id="painRows"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="expect"><div class="wrap">
+ <h2>What the judges will look for, and how we prove it</h2>
+ <div class="g2">
+  <div class="panel"><h3>Required by the brief</h3><ul>
+   <li>One caregiver, one patient, more than one provider, one care moment, and why it matters</li>
+   <li>An end-to-end task on synthetic records</li>
+   <li>Both caregiver and clinician using the result; an upload screen alone does not count</li>
+   <li>A clear path from paper to digital</li>
+   <li>An honest functional vs simulated list, with no assumed hospital access</li>
+   <li>Privacy, consent and trust designed in</li>
+   <li>No diagnosis or treatment advice</li></ul></div>
+  <div class="panel"><h3>What we measure live (targets, not claims)</h3><ul>
+   <li><b>Time to brief:</b> caregiver, 25 paper records vs CareThread</li>
+   <li><b>Time to five facts:</b> allergies, current medicines, blood-thinning medicine, previous stroke date, last HbA1c</li>
+   <li><b>Missing information:</b> diagnosis, medicines, care advice, follow-up per visit, before and after review</li>
+   <li><b>Effort:</b> 1–5 rating after each task; questions the clinician still had to ask</li>
+   <li>Built-in task timer records every run</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="moment"><div class="wrap">
+ <h2>The emergency visit is the hardest moment, so we build for it first</h2>
+ <p class="sub">It is the least prepared and most time-critical moment. Records are most likely to be at home, and the person present may not be the main caregiver. A brief that works here also covers the new-specialist and review visits.</p>
+ <div class="g3">
+  <div class="panel"><h3>Caregiver: Priya, 34</h3><p>Lives with her father in Coimbatore and coordinates his care. Her brother Karthik helps from Chennai.</p></div>
+  <div class="panel"><h3>Patient: S. Raman, 64</h3><p>Stroke in March 2025, type 2 diabetes, hypertension, on an antiplatelet medicine, sulfa allergy, walks with a stick. Speech affected, so consent may come from a guardian.</p></div>
+  <div class="panel"><h3>Providers: four, plus one new</h3><p>Hospital A (admission), GP Clinic B (handwritten prescriptions), Neurologist C, Lab D, pharmacy bills. About 25 documents, one in Tamil. Tonight: Hospital E's ER.</p></div>
+ </div>
+ <p class="sample" style="color:var(--muted)">Synthetic persona and records.</p>
+</div></section>
+
+<section class="band alt" id="features"><div class="wrap">
+ <h2>Product features: the MVP covers the whole task</h2>
+ <p class="sub">MVP is built during the event. P2 comes after it. Later needs partners or certification.</p>
+ <div class="chips" role="group" aria-label="Filter by phase"><button id="f-all" aria-pressed="true" data-f="all">All</button><button id="f-mvp" aria-pressed="false" data-f="MVP">MVP</button><button id="f-p2" aria-pressed="false" data-f="P2">P2</button><button id="f-later" aria-pressed="false" data-f="Later">Later</button></div>
+ <div class="g2" id="featList"></div>
+ <div class="notice" style="margin-top:12px"><b>Out of scope by design:</b> diagnosis, treatment advice, interaction checks, triage scores, insurance claims, acting as the legal medical record. Allergies are shown as recorded and never matched to advice.</div>
+</div></section>
+
+<section class="band" id="roles"><div class="wrap">
+ <h2>Four roles, and only the family signs in</h2>
+ <p class="sub">The Owner is whoever controls the record: the patient if able, or the caregiver acting for them, with the patient's consent recorded. Clinicians and responders get scoped, expiring access without signing up.</p>
+ <div class="scroll"><table class="mx" id="matrix"></table></div>
+ <p style="font-size:13px;color:var(--muted);margin-top:8px">✔ allowed · "scoped" means only what that share includes · "–" means no access</p>
+ <div class="g3" style="margin-top:22px">
+  <div class="panel"><h3>Owner and Contributor</h3><p>Phone number and OTP over WhatsApp or SMS, optional passkey, app lock with device biometrics. Owner = Priya (or the patient himself). Contributor = Karthik or a home nurse.</p></div>
+  <div class="panel"><h3>Clinician and responder</h3><p>Link or QR plus a PIN the caregiver says aloud. Expires, attempt-limited, revocable. The emergency card has no PIN and shows the minimum.</p></div>
+  <div class="panel"><h3>Dropped for the MVP</h3><p>Manager, Viewer, separate Patient, SymphoCare doctor and Platform admin. Doctors at any clinic use the clinician link; the team runs the service from hosting and database dashboards, which never show health content. A co-owner returns in P2.</p></div>
+ </div>
+ <h3 style="margin-top:22px">Demo logins (synthetic)</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Account</th><th>Role</th><th>Shows</th></tr></thead><tbody id="demoRows"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="arch"><div class="wrap">
+ <h2>Architecture: five stages, one trust layer underneath</h2>
+ <p class="sub">AI only extracts and every fact keeps its source. The brief is assembled from stored facts by fixed templates, so no free-text model output reaches the clinician.</p>
+ <div class="arch" id="archRow"></div>
+ <div class="base">Consent · Audit trail · Encryption, India region · RLS by care circle · Access alerts · No health data in logs</div>
+ <div class="g2" style="margin-top:22px">
+  <div class="panel"><h3>Access chain</h3><p>Session → care-circle membership → role → permission, a pattern copied from SymphoCare's clinic chain. URL IDs are selectors, never authorisation. Share tokens are 256-bit random values stored only as hashes, with a frozen brief snapshot, an expiry, a PIN hash and a revocation time.</p></div>
+  <div class="panel"><h3>New tables, all with row-level security</h3><p class="code">care_circle · care_circle_member · care_patient · care_consent · care_provider · care_document · care_document_page · care_processing_job · care_fact · care_encounter · care_medication · care_condition · care_allergy · care_lab_result · care_brief · care_share · care_share_access · care_emergency_card · care_note_back · care_task_metric</p></div>
+ </div>
+</div></section>
+
+<section class="band" id="stack"><div class="wrap">
+ <h2>Preferred stack: a separate app on SymphoCare's stack</h2>
+ <p class="sub">Its own repository, database, logins and deployment. A few SymphoCare modules are copied in; it never reads SymphoCare's database.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>Choice</th><th>Why</th></tr></thead><tbody id="stackRows"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="symphocare"><div class="wrap">
+ <h2>Copy SymphoCare's plumbing; build the caregiver side new</h2>
+ <div class="g2">
+  <div class="panel reuse two"><h3>Copy in from SymphoCare</h3><ul id="reuseList"></ul></div>
+  <div class="panel gap two"><h3>Missing, to build</h3><ul id="gapList"></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="custom"><div class="wrap">
+ <h2>Customisation without settings sprawl</h2>
+ <div class="g3" id="customGrid"></div>
+</div></section>
+
+<section class="band alt" id="trust"><div class="wrap">
+ <h2>Privacy, consent and trust are part of the screen, not a policy page</h2>
+ <div class="g2">
+  <div class="panel"><h3>Consent and control</h3><ul>
+   <li>Consent from the patient, or from a lawful guardian when the patient cannot consent (DPDP Act 2023, s.9). Versioned, timed, revocable.</li>
+   <li>Each share carries only its scope; the emergency card carries the minimum.</li>
+   <li>Every opening is logged, and the caregiver gets a WhatsApp alert. Links expire and can be revoked.</li>
+   <li>Export everything, or delete the account and its data.</li></ul></div>
+  <div class="panel"><h3>Trust and safety</h3><ul>
+   <li>Every fact shows its source page and whether family verified it.</li>
+   <li>No health content, phone numbers, ABHA IDs, tokens or file names in logs (existing SymphoCare rule).</li>
+   <li>Encryption at rest and in transit, Indian data residency, AI providers on no-training, zero-retention terms.</li>
+   <li>The demo uses synthetic records only.</li></ul></div>
+ </div>
+</div></section>
+
+<section class="band" id="real"><div class="wrap">
+ <h2>Functional vs simulated, stated on stage</h2>
+ <p class="sub">We assume no access to any hospital system.</p>
+ <div class="g2">
+  <div class="panel reuse"><h3 class="ok">Functional</h3><ul id="funcList"></ul></div>
+  <div class="panel gap"><h3 class="sim">Simulated</h3><ul id="simList"></ul></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="feasible"><div class="wrap">
+ <h2>Feasible in about 24 hours; handwriting is the real risk</h2>
+ <p class="sub">Auth setup, storage, OCR jobs, consent and audit patterns, WhatsApp, Sarvam and PDF code already exist in SymphoCare and are copied in. The review queue and visible sources contain the extraction risk.</p>
+ <div id="feasRows"></div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+ <h2>Build plan: 24 hours at the event, six months to pilots</h2>
+ <p class="sub">Adjust the hours to the event clock. Bars are drawn to scale.</p>
+ <div class="tl"><div class="tlax"><span>0 h</span><span>6</span><span>12</span><span>18</span><span>24 h</span></div><div id="tlRows"></div></div>
+ <div class="g3" style="margin-top:24px">
+  <div class="panel"><h3>Weeks 1–4</h3><p>Offline PWA, Tamil UI, security checklist, RLS and token tests, accessibility.</p></div>
+  <div class="panel"><h3>Months 2–3</h3><p>SymphoCare clinic feed by API with patient consent, WhatsApp forwarding, new-specialist and review templates, two-patient circles.</p></div>
+  <div class="panel"><h3>Months 4–6</h3><p>ABDM sandbox with consented PHR linking, FHIR export, pilots with a Coimbatore hospital ER and a stroke support group.</p></div>
+ </div>
+ <h3 style="margin-top:26px">Team roles</h3>
+ <div class="scroll"><table class="stack"><thead><tr><th>Role</th><th>Owns</th></tr></thead><tbody id="teamRows"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="demo"><div class="wrap">
+ <h2>The three-minute demo</h2>
+ <ol class="demo" id="demoSteps"></ol>
+ <div class="g2" style="margin-top:22px">
+  <div class="panel"><h3>End users</h3><p>The main caregiver or the patient (Owner), other family members and home nurses (Contributor), ER doctors and nurses, specialists and doctors at any clinic (clinician link), and paramedics reading the card.</p></div>
+  <div class="panel"><h3>Business model</h3><p>Free for families. SymphoCare clinics get the connected-provider feed and brief import in their plan; hospitals and stroke programmes can pilot an ER intake view. No data sales, no ads.</p></div>
+ </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+ <p><b style="color:#fff">CareThread by SymphoCare</b> · AITHON '26 plan, Coimbatore, 5 December 2026. Source plan: docs/PLAN.md.</p>
+ <p>Evidence: [1] clinical handover study of 513 outpatients in India; [2] patient-held records study, Kerala, 2023; [3] CMCH reports 2025–2026; [4] Tamil Nadu Health Policy Vision 2030, Government ABHA figures, ABDM guidelines. All as cited in the problem statement.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const pains=[
+["Records not with the family when needed","39.2% left documents at home [1]","Records on the phone, offline copy, printed card"],
+["Handwritten notes cannot be read","19.9% illegible [1]","OCR plus caregiver check, original one tap away"],
+["Records are incomplete","32.8% had all four categories [1]","Per-visit completeness check; gaps shown, never filled"],
+["Too much paper to find the right page","Carrying many records [2]","Classify, date and index every page; search"],
+["History split across providers and formats","Siloed apps [4]; paper and digital","One vault across providers; SymphoCare clinic feed in P2"],
+["Explaining from memory under stress","Clinician relies on recall","Prepared brief; voice note for tonight's events"],
+["Medicine list drifts between doctors","Several prescribers over time","Medicine timeline with prescriber; 'taking today' check"],
+["Clinician has minutes and no reason to trust","Repeated work, uncertainty","Five key facts on one screen, each with its source"],
+["Person at the hospital is not the main caregiver","Families share care","Care circle roles; emergency card works for anyone"],
+["Patient may not be able to consent","Aphasia after stroke","Guardian consent, recorded and revocable"],
+["Tamil records and Tamil-speaking families","Coimbatore context","Tamil and English UI; Tamil voice notes"],
+["Digital systems exist but completeness is unknown","ABHA scale, completeness unmeasured [3][4]","No dependence on ABDM; it becomes one source later"]];
+$('painRows').innerHTML=pains.map((r,i)=>`<tr><td data-l="#">${i+1}</td><td data-l="Pain point"><b>${r[0]}</b></td><td data-l="Evidence">${r[1]}</td><td data-l="CareThread">${r[2]}</td></tr>`).join('');
+
+const feats=[
+["Capture: paper to digital",[["MVP","Multi-page camera scan with crop and enhance; PDF and image upload; manual entry"],["MVP","Tamil or English voice note: what happened, when last seen normal (Sarvam)"],["P2","Forward photos to a CareThread WhatsApp number"],["P2","SymphoCare clinic feed: visit summaries pushed with consent"],["Later","ABDM PHR pull with consent (synthetic FHIR in the demo)"]]],
+["Understand",[["MVP","Classify each page: discharge summary, prescription, lab, note, bill"],["MVP","Provider and date from letterhead; text layer first, OCR fallback"],["MVP","Fields per type with page citation and confidence"],["MVP","Normalise medicine and test names; detect duplicate pages"],["MVP","Completeness on diagnosis, medicines, care advice, follow-up"],["P2","Highlight the exact spot on the source image"]]],
+["Health record views",[["MVP","Timeline by provider and date"],["MVP","Conditions, allergies, medicines (current, stopped, unconfirmed)"],["MVP","Lab table with trend for repeated tests; document library"],["MVP","Search that returns pages, never answers"],["P2","Medicine change history by prescriber"]]],
+["Visit Brief",[["MVP","Emergency template: allergies, blood-thinning medicines first, conditions, last results, voice note, gaps"],["MVP","Each line marked family-verified or auto-extracted, with source link"],["MVP","One-page PDF with QR to originals, the paper fallback"],["P2","New specialist and review templates; specialty variants"]]],
+["Share and hand over",[["MVP","Link and QR, scoped, 24 h default expiry, PIN with attempt limit, revoke"],["MVP","Access log and WhatsApp alert on each opening"],["MVP","Emergency card on lock screen and wallet card, minimum data"],["MVP","Clinician view: one screen, tap to source, mark reviewed, note back"],["P2","Clinics on SymphoCare import a brief into a consultation"]]],
+["Care circle, measures, governance",[["MVP","Invite family by phone; Owner and Contributor roles"],["P2","Co-owner or ownership transfer for a second main caregiver"],["MVP","Consent record, audit trail, export ZIP + PDF, delete"],["MVP","Task timer, missing-information count, effort rating"],["P2","Offline PWA with cached brief; passkeys"],["P2","Several patients per circle; follow-up reminders from records"]]]];
+let filt='all';
+const drawFeats=()=>{$('featList').innerHTML=feats.map(([m,items])=>{const v=items.filter(i=>filt==='all'||i[0]===filt);if(!v.length)return'';return`<div class="panel fmod"><h3>${m}<span>${v.length} of ${items.length}</span></h3>${v.map(i=>`<div class="fi"><span class="ph ${i[0]}">${i[0]}</span><span>${i[1]}</span></div>`).join('')}</div>`}).join('')};
+drawFeats();
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawFeats()}));
+
+const cols=["Owner","Contributor","Clinician link","Emergency card"];
+const Y='✔',N='–';
+const mx=[["Upload documents",Y,Y,N,N],["Confirm or correct facts",Y,N,N,N],["Edit medicine list",Y,N,N,N],["View full record",Y,Y,"scoped",N],["Create brief",Y,Y,N,N],["Create share link or QR",Y,"emergency",N,N],["Revoke links",Y,N,N,N],["View brief",Y,Y,Y,"minimum"],["Open source pages",Y,Y,"scoped",N],["Add note back",Y,Y,Y,N],["Edit emergency card",Y,N,N,N],["Invite or remove members",Y,N,N,N],["Record patient consent",Y,N,N,N],["Export or delete all",Y,N,N,N],["View access log",Y,N,N,N]];
+$('matrix').innerHTML=`<thead><tr><th>Capability</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${mx.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="${v===Y?'y':v===N?'':'p'}">${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+const demo=[["Priya","Owner","Scan, review, consent, brief, share, revoke, access log; judges walk through here"],["Karthik","Contributor","Adds a lab report from Chennai; can make an emergency share"],["Hospital E link + PIN","Clinician link","One-screen brief, tap to source, note back"],["Raman's wallet card QR","Emergency card","Minimum data, scan alert to Priya"]];
+$('demoRows').innerHTML=demo.map(r=>`<tr><td data-l="Account"><b>${r[0]}</b></td><td data-l="Role">${r[1]}</td><td data-l="Shows">${r[2]}</td></tr>`).join('');
+
+const arch=[["Capture",["Camera scan","PDF upload","WhatsApp forward","Voice note","SymphoCare feed (P2)","ABDM (simulated)"]],["Pipeline",["Queue job","Classify page","Text layer or OCR","Extract with citation","Normalise, dedupe","Review queue"]],["Care record",["Patient, providers","Encounters","Conditions, allergies","Medicines","Labs, documents","Gaps"]],["Brief and share",["Template engine","Frozen snapshot","PDF","Hashed share token","Emergency card"]],["Clinician side",["Link or QR + PIN","One-screen view","Tap to source","Note back"]]];
+$('archRow').innerHTML=arch.map((a,i)=>`<div class="ly${i===4?' cl':''}"><h3>${a[0]}</h3><ul>${a[1].map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+const stack=[["App","New SvelteKit 2 app, Svelte 5, TypeScript: /app for family, /s/[token] for clinicians, /e/[token] for the card","Same stack the team knows"],["UI","Tailwind 4, DaisyUI, SymphoCare colour theme, Lucide; installable PWA","Familiar components; offline brief"],["Database","Its own Neon Postgres project, Drizzle, RLS on every table, full-text search","No shared data with SymphoCare; no vector store needed"],["Auth","Its own Better Auth instance with phone OTP; passkeys later","Session rules copied from SymphoCare"],["Files","S3-compatible bucket, India region, server-side encryption, 5-minute signed URLs","Storage module copied in"],["Jobs","Background OCR worker, same pattern as SymphoCare","OCR off the request path"],["OCR and extraction","Document-intelligence module copied from SymphoCare (Gemini adapter), Claude (claude-sonnet-5-5) as an option","Pick per accuracy and cost; zero retention"],["Voice","Sarvam AI speech-to-text, Tamil; adapter copied in","Already proven"],["Messaging","Meta WhatsApp Cloud API; adapter copied in","OTP, alerts, forwarding"],["PDF and QR","pdf-lib plus one small QR library","Printable brief and cards"],["Hosting","Vercel plus a worker host, Indian data region","Same deploy pattern"]];
+$('stackRows').innerHTML=stack.map(r=>`<tr><td data-l="Layer"><b>${r[0]}</b></td><td data-l="Choice">${r[1]}</td><td data-l="Why">${r[2]}</td></tr>`).join('');
+
+const reuse=["Auth, sessions, <code>recordAuditEvent</code>, logging rules, permission-chain pattern, RLS migration test","Smart Files pipeline: <code>smartFileDocument</code>, processing jobs, extraction and extracted-field tables","<code>document-text-extractor.ts</code>: PDF text first, OCR fallback; comparison trends for labs","Letterhead and provider detection ideas from <code>visiting-card-ocr.ts</code>","Medicine master and investigation catalogue aliases for normalisation","Portal consent, release and file-share models","<code>visit-summary.ts</code>: already releases a summary when a consultation completes; becomes the connected-provider feed","Sarvam, Meta WhatsApp, storage integrations and <code>pdf-lib</code>","Theme, layout shell, tables, forms"];
+const gaps=["Caregiver or proxy model: a portal account today is the patient, one record per clinic","A patient-held vault across providers: Smart Files are clinic-owned; patient uploads are limited to PDF and images up to 10 MB","Providers outside SymphoCare as records","Extraction of discharge summaries and prescriptions into a cited medicine timeline","Medicine list across providers","Visit Brief, completeness check, gaps","Expiring links, PIN, QR, login-free clinician view, emergency card, alerts","Phone OTP sign-in, offline PWA, Tamil UI","Live ABDM and ABHA: only a readiness boundary exists, rated NO-GO"];
+$('reuseList').innerHTML=reuse.map(x=>`<li>${x}</li>`).join('');
+$('gapList').innerHTML=gaps.map(x=>`<li>${x}</li>`).join('');
+
+const custom=[["Brief templates","By care moment (emergency, new specialist, review) and specialty"],["Section visibility","Hide sensitive sections, such as mental or sexual health, per share"],["Emergency card","Caregiver chooses which fields appear"],["Share defaults","Expiry, PIN on or off, brief only or with documents"],["Language and access","Tamil and English, Hindi later; large text, high contrast"],["Print layout","A4 one page or wallet card"],["Provider nicknames","'Dr. Kumar, GP' instead of letterhead names"],["Alerts","WhatsApp, SMS or none"],["SymphoCare clinics (P2)","Clinic branding on pushed summaries; opt-in auto-push"]];
+$('customGrid').innerHTML=custom.map(c=>`<div class="panel"><h3>${c[0]}</h3><p style="margin:0">${c[1]}</p></div>`).join('');
+
+const func=["Scan and upload, OCR, extraction with citations","Review queue, timeline, medicines, labs, gaps","Emergency brief, PDF, emergency card","Share link, QR, PIN, expiry, revoke, access log","Clinician view with tap to source and note back","Tamil voice note transcription (Sarvam)","Task timer and metrics"];
+const sim=["ABDM and ABHA record pull, through a mock adapter with a synthetic FHIR bundle","Hospital EMR import: none assumed","SMS OTP uses a development code unless a provider is set up","WhatsApp forwarding, functional only with Meta credentials","Hospital E itself, role-played","SymphoCare clinic feed: P2, not in the demo"];
+$('funcList').innerHTML=func.map(x=>`<li>${x}</li>`).join('');
+$('simList').innerHTML=sim.map(x=>`<li>${x}</li>`).join('');
+
+const feas=[["Capture and storage",5,"Storage module copied from SymphoCare"],["OCR, printed records",5,"Text layer first"],["OCR, handwritten prescriptions",2,"Caregiver confirms; image always shown; marked unverified"],["Tamil documents",3,"Original stays visible; voice note as alternative"],["Extraction with citations",4,"Strict schema, confidence scores, review queue"],["Brief and PDF",5,"Fixed templates"],["Share, PIN, QR, emergency card",5,"Expiry, scope, alerts, revoke against leaks"],["Clinician adoption",3,"No app, one screen, sources visible"],["ABDM during the event",1,"Simulated; needs registration and certification, phase 3"],["Regulatory",3,"No diagnosis or advice; DPDP compliance"]];
+const lvl=["","Low","Medium–low","Medium","Medium–high","High"];
+$('feasRows').innerHTML=feas.map(f=>`<div class="fz"><b>${f[0]}</b><div><div class="meter${f[1]<3?' lo':''}" role="img" aria-label="${lvl[f[1]]}"><i style="width:${f[1]*20}%"></i></div><small>${lvl[f[1]]}</small></div><div>${f[2]}</div></div>`).join('');
+
+const tl=[["Scope and data",0,2,"Lock scope; write and print synthetic records (typed, handwritten, one Tamil); schema"],["Pipeline",2,8,"Upload and scan, processing job, classification, extraction, review queue"],["Record views",8,14,"Timeline, medicines, labs, documents, completeness, brief template"],["Sharing",14,18,"Link, PIN, QR, expiry, revoke, access log, clinician view, emergency card"],["Extras",18,21,"PDF, Tamil voice note, note back, task timer"],["Test and pitch",21,24,"Timing test with 3 people, fixes, deck, backup demo video"]];
+$('tlRows').innerHTML=tl.map(t=>`<div class="tr"><span class="lab">${t[0]}</span><div class="trk"><i style="left:${t[1]/24*100}%;width:${(t[2]-t[1])/24*100}%">${t[1]}–${t[2]} h</i></div></div><p class="tdesc">${t[3]}</p>`).join('');
+
+const team=[["Product and pitch lead (UX)","Scope, persona, demo script, timing sessions"],["Full-stack A","Caregiver app, auth, care circle, record views"],["Full-stack B","Brief, PDF, sharing, clinician view, emergency card"],["AI engineer","Synthetic dataset, OCR and extraction, normalisation"],["Clinical advisor (mentor)","Checks brief fields and wording; nothing reads as advice"],["After the event","Security and compliance, QA, ABDM integration, caregiver research"]];
+$('teamRows').innerHTML=team.map(r=>`<tr><td data-l="Role"><b>${r[0]}</b></td><td data-l="Owns">${r[1]}</td></tr>`).join('');
+
+const steps=["A bag of 25 paper records on the table. The room tries to find his allergy and current medicines against a timer.","Priya scans five pages and adds a PDF from the lab.","Extraction runs. She confirms two unclear medicines on a handwritten prescription.","Night: her father falls. She records a Tamil voice note and the Emergency Brief is ready.","At Hospital E the doctor scans the QR, enters the PIN, reads one screen, and taps the antiplatelet medicine to see the original prescription.","Priya's phone: 'Hospital E opened the brief at 23:42.' After discharge she revokes the link and the ER summary is added back.","Close with the measured times, the functional vs simulated list, and the privacy design."];
+$('demoSteps').innerHTML=steps.map(s=>`<li>${s}</li>`).join('');
+}
+</script>
+</body>
+</html>
