@@ -1,3 +1,4 @@
+import { AppError } from '$lib/server/errors';
 import { fail, type RequestEvent } from '@sveltejs/kit';
 import QRCode from 'qrcode';
 import { can } from '$lib/server/care/capabilities';
@@ -58,11 +59,18 @@ export const actions: Actions = {
 		const parsed = cardFieldsInput.safeParse(form.getAll('field').map(String));
 		if (!parsed.success)
 			return fail(400, { action: 'save' as const, error: parsed.error.issues[0].message });
-		const { token } = await saveCard(
-			getDb(),
-			{ ...actor, requestId: event.locals.requestId },
-			parsed.data
-		);
+		let token: string | null;
+		try {
+			({ token } = await saveCard(
+				getDb(),
+				{ ...actor, requestId: event.locals.requestId },
+				parsed.data
+			));
+		} catch (cause) {
+			if (cause instanceof AppError)
+				return fail(cause.status, { action: 'save' as const, error: cause.safeMessage });
+			throw cause;
+		}
 		return {
 			action: 'save' as const,
 			saved: true,
@@ -79,11 +87,18 @@ export const actions: Actions = {
 
 	enable: async (event) => {
 		const actor = await requireOwnCircle(event, 'emergency_card.edit');
-		const result = await rotateCard(
-			getDb(),
-			{ ...actor, requestId: event.locals.requestId },
-			{ enable: true }
-		);
+		let result;
+		try {
+			result = await rotateCard(
+				getDb(),
+				{ ...actor, requestId: event.locals.requestId },
+				{ enable: true }
+			);
+		} catch (cause) {
+			if (cause instanceof AppError)
+				return fail(cause.status, { action: 'enable' as const, error: cause.safeMessage });
+			throw cause;
+		}
 		if (!result) return fail(404, { action: 'enable' as const, error: 'Create the card first.' });
 		return { action: 'enable' as const, issued: await issued(event, result.token) };
 	},

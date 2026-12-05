@@ -8,7 +8,7 @@ import {
 	type BinaryLike
 } from 'node:crypto';
 import type { RequestEvent } from '@sveltejs/kit';
-import { and, desc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database } from '$lib/server/db';
 import {
@@ -34,6 +34,8 @@ import { hit } from './rate-limit';
 export const SHARE_EXPIRY_HOURS = { '4h': 4, '24h': 24, '7d': 24 * 7 } as const;
 export const PIN_MAX_FAILURES = 5;
 export const PIN_LOCK_MINUTES = 15;
+/** Wrong PINs in total (across locks) after which the link is revoked for good. */
+export const PIN_TOTAL_FAILURES_REVOKE = 15;
 export const SESSION_MINUTES = 30;
 export const SHARE_COOKIE = 'ct_share';
 /** Per network address, across all shares: stops one client walking many links. */
@@ -335,7 +337,7 @@ export async function logShareAccess(
 	});
 }
 
-/** First letter of the patient's name, the time in India, and the caregiver's label. No health content. */
+/** First letter of the patient's name, the time in India, and when the link was made. No health content. */
 export async function shareAlertParts(db: Database, share: Share, now = new Date()) {
 	const brief = await loadSnapshot(db, share);
 	const initial = brief?.header.name.trim().charAt(0).toUpperCase();
@@ -346,7 +348,16 @@ export async function shareAlertParts(db: Database, share: Share, now = new Date
 		minute: '2-digit',
 		hourCycle: 'h23'
 	}).format(now);
-	const label = share.label ? ` (${share.label})` : '';
+	// The free-text label can hold names or places, so alerts name the link by when it was made.
+	const created = new Intl.DateTimeFormat('en-IN', {
+		timeZone: 'Asia/Kolkata',
+		day: '2-digit',
+		month: 'short',
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23'
+	}).format(share.createdAt);
+	const label = ` (link created ${created})`;
 	return { who, time, label };
 }
 
@@ -376,15 +387,24 @@ export async function submitPin(
 	const { allowed } = await hit(db, `pin-ip:${ipKey}`, PIN_IP_LIMIT, PIN_IP_WINDOW_SECONDS, now);
 	if (!allowed) return { ok: false, reason: 'rate_limited' };
 
-	const notLocked = or(isNull(careShare.lockedUntil), lte(careShare.lockedUntil, now));
+	// Reserve the attempt before checking the PIN, in one UPDATE: a locked, revoked or
+	// at-the-limit share is never checked, and parallel guesses cannot pass the limit.
+	const [attempt] = await db
+		.update(careShare)
+		.set({ pinFailedCount: sql`${careShare.pinFailedCount} + 1` })
+		.where(
+			and(
+				eq(careShare.id, share.id),
+				isNull(careShare.revokedAt),
+				or(isNull(careShare.lockedUntil), lte(careShare.lockedUntil, now)),
+				lt(careShare.pinFailedCount, PIN_MAX_FAILURES)
+			)
+		)
+		.returning({ count: careShare.pinFailedCount });
+	if (!attempt) return { ok: false, reason: 'locked', until: new Date(now.getTime() + 60_000) };
+
 	if (await verifyPin(pin, share.pinHash)) {
-		const [row] = await db
-			.update(careShare)
-			.set({ pinFailedCount: 0, lockedUntil: null })
-			.where(and(eq(careShare.id, share.id), notLocked))
-			.returning({ id: careShare.id });
-		// A parallel request locked the share between our read and now.
-		if (!row) return { ok: false, reason: 'locked', until: new Date(now.getTime() + 60_000) };
+		await db.update(careShare).set({ pinFailedCount: 0 }).where(eq(careShare.id, share.id));
 		const [previous] = await db
 			.select({ id: careShareAccess.id })
 			.from(careShareAccess)
@@ -403,21 +423,45 @@ export async function submitPin(
 		return { ok: true };
 	}
 
-	const [row] = await db
-		.update(careShare)
-		.set({ pinFailedCount: sql`${careShare.pinFailedCount} + 1` })
-		.where(and(eq(careShare.id, share.id), notLocked))
-		.returning({ count: careShare.pinFailedCount });
-	if (!row) return { ok: false, reason: 'locked', until: new Date(now.getTime() + 60_000) };
 	await logShareAccess(db, share, 'pin_failed', meta);
-	if (row.count < PIN_MAX_FAILURES)
-		return { ok: false, reason: 'wrong', remaining: PIN_MAX_FAILURES - row.count };
+	// The access log keeps every wrong PIN, so it is the cumulative count that never resets.
+	const [total] = await db
+		.select({ n: count() })
+		.from(careShareAccess)
+		.where(and(eq(careShareAccess.shareId, share.id), eq(careShareAccess.event, 'pin_failed')));
+	if (total.n >= PIN_TOTAL_FAILURES_REVOKE) {
+		const [revoked] = await db
+			.update(careShare)
+			.set({ revokedAt: now, pinFailedCount: 0 })
+			.where(and(eq(careShare.id, share.id), isNull(careShare.revokedAt)))
+			.returning({ id: careShare.id });
+		if (revoked) {
+			await recordAuditEvent(db, {
+				action: 'share.revoked',
+				circleId: share.circleId,
+				resourceType: 'care_share',
+				resourceId: share.id,
+				metadata: { reason: 'pin_failures' }
+			});
+			const { who, time, label } = await shareAlertParts(db, share, now);
+			await sendAlert(
+				db,
+				share.circleId,
+				'share_locked',
+				`${who} CareThread link was turned off after ${PIN_TOTAL_FAILURES_REVOKE} wrong PINs at ${time}${label}.`,
+				`share-revoked:${share.id}`
+			);
+		}
+		return { ok: false, reason: 'locked', until: now };
+	}
+	if (attempt.count < PIN_MAX_FAILURES)
+		return { ok: false, reason: 'wrong', remaining: PIN_MAX_FAILURES - attempt.count };
 
 	const until = new Date(now.getTime() + PIN_LOCK_MINUTES * 60_000);
 	await db
 		.update(careShare)
 		.set({ pinFailedCount: 0, lockedUntil: until })
-		.where(eq(careShare.id, share.id));
+		.where(and(eq(careShare.id, share.id), gte(careShare.pinFailedCount, PIN_MAX_FAILURES)));
 	await logShareAccess(db, share, 'locked', meta);
 	const { who, time, label } = await shareAlertParts(db, share, now);
 	await sendAlert(

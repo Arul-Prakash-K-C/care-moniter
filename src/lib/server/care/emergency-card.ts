@@ -3,8 +3,10 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { recordAuditEvent } from '$lib/server/audit';
 import type { Database } from '$lib/server/db';
+import { AppError } from '$lib/server/errors';
 import { careAuditEvent, careEmergencyCard, carePatient } from '$lib/server/db/schema/care';
 import { sendAlert } from './alerts';
+import { hasGrantedConsent } from './consent';
 import { buildEmergencyBrief } from './brief/build-brief';
 import {
 	BRIEF_NOTICE,
@@ -123,6 +125,8 @@ async function audit(db: Database, actor: Actor, action: string, cardId: string,
  * token (shown once; only its hash is stored). Later saves keep the token and return null.
  */
 export async function saveCard(db: Database, actor: Actor, fields: CardField[]) {
+	if (!(await hasGrantedConsent(db, actor.circleId)))
+		throw new AppError('CONFLICT', 'Consent is needed before the emergency card can be used.');
 	const snapshot = await buildCardSnapshot(db, actor.circleId, fields);
 	const existing = await getCard(db, actor.circleId);
 	if (existing) {
@@ -144,6 +148,8 @@ export async function saveCard(db: Database, actor: Actor, fields: CardField[]) 
 
 /** Replaces the token (the old QR stops working at once). `enable` also turns the card back on. */
 export async function rotateCard(db: Database, actor: Actor, opts: { enable?: boolean } = {}) {
+	if (opts.enable && !(await hasGrantedConsent(db, actor.circleId)))
+		throw new AppError('CONFLICT', 'Consent is needed before the emergency card can be used.');
 	const card = await getCard(db, actor.circleId);
 	if (!card) return null;
 	const { token, tokenHash } = newToken();
@@ -216,6 +222,7 @@ export async function openCard(
 		.where(eq(careEmergencyCard.tokenHash, hashCardToken(token)))
 		.limit(1);
 	if (!card || !card.enabled) return null;
+	if (!(await hasGrantedConsent(db, card.circleId))) return null;
 
 	await recordAuditEvent(db, {
 		action: VIEW_ACTION,
@@ -225,12 +232,12 @@ export async function openCard(
 		requestId: context.requestId,
 		metadata: { userAgentClass: userAgentClass(context.userAgent) }
 	});
-	const initial = card.patientName?.trim().charAt(0).toUpperCase() || 'The patient';
+	const initial = card.patientName?.trim().charAt(0).toUpperCase();
 	await sendAlert(
 		db,
 		card.circleId,
 		'emergency_card_viewed',
-		`${initial}.'s CareThread emergency card was viewed at ${istTime(now)} IST.`,
+		`${initial ? `${initial}.'s` : "The patient's"} CareThread emergency card was viewed at ${istTime(now)} IST.`,
 		`card:${card.id}`
 	);
 	return card.snapshot as CardSnapshot;
