@@ -19,11 +19,11 @@ npm install
 cp .env.example .env          # set BETTER_AUTH_SECRET (32+ random characters)
 npm run synthetic:generate    # optional: writes the synthetic PDFs to synthetic/
 npm run db:migrate            # PGlite on disk at .data/db
-npm run db:seed               # demo circle: Priya, Karthik, S. Raman and 22 synthetic records
+npm run db:seed               # demo family: two patients, five people (docs/DEMO_DATA.md)
 npm run dev                   # http://localhost:5173
 ```
 
-PGlite allows one process at a time: stop `npm run dev` before `db:migrate` or `db:seed`. The seed always reads documents through the demo fallback (no AI calls, whatever `.env` says) and is idempotent: it leaves an existing demo circle alone. To start over, delete `.data/db`, then run `db:migrate` and `db:seed` again. `npm run db:seed -- --skip=<key>,<key>` leaves out synthetic records (the keys are the file names in `scripts/synthetic/records.ts`) so you can upload them live.
+PGlite allows one process at a time: stop `npm run dev` before `db:migrate` or `db:seed`. The seed always reads documents through the demo fallback (no AI calls, whatever `.env` says) and is idempotent: it leaves an existing demo family alone. `npm run db:seed -- --reset-demo` deletes the demo family (only circles owned by the demo phones) and seeds it again. `npm run db:seed -- --skip=<key>,<key>` leaves out synthetic records (the keys are the file names in `scripts/synthetic/records.ts`) so you can upload them live.
 
 ### Environment variables
 
@@ -32,7 +32,8 @@ PGlite allows one process at a time: stop `npm run dev` before `db:migrate` or `
 | `DATABASE_URL`                                                                    | always                               | `pglite:./.data/db` locally, `pglite:memory` in tests, a Neon pooled URL in production                  |
 | `BETTER_AUTH_SECRET`                                                              | always                               | 32+ characters; also keys phone hashes and share sessions                                               |
 | `BETTER_AUTH_URL`, `PUBLIC_APP_URL`                                               | always                               | the app's origin                                                                                        |
-| `DEMO_MODE`                                                                       | demo                                 | `true`: OTP 246810 for the demo phones, seed facts when no AI provider is set. Refused in production    |
+| `DEMO_MODE`                                                                       | demo                                 | `true`: any valid mobile number signs in with 246810; seed facts when no AI provider is set             |
+| `ALLOW_DEMO_DEPLOYMENT`                                                           | demo site                            | `true` lets a production build run with `DEMO_MODE`; shows a demo banner. Remove both before real users |
 | `PROCESS_INLINE`                                                                  | uploads                              | `true`: read uploads in the request; the cron retries failures                                          |
 | `CRON_SECRET`                                                                     | `/api/jobs/process`                  | Vercel Cron sends it as a Bearer token; without it the endpoint refuses                                 |
 | `STORAGE_*`                                                                       | production                           | private S3-compatible bucket; unset outside production means local disk under `.data/storage`           |
@@ -45,16 +46,17 @@ Accounts and keys for live AI and production: [docs/PREREQUISITES.md](docs/PRERE
 
 ## Demo accounts
 
-With `DEMO_MODE=true` and the seed loaded:
+With `DEMO_MODE=true` and the seed loaded, sign in with the phone number and code `246810`. Full details, share links and PINs: [docs/DEMO_DATA.md](docs/DEMO_DATA.md).
 
-| Person  | Phone           | OTP      | Role                                     |
-| ------- | --------------- | -------- | ---------------------------------------- |
-| Priya   | `+919000000001` | `246810` | owner (daughter, lawful guardian)        |
-| Karthik | `+919000000002` | `246810` | contributor (upload, view, brief, notes) |
+| Person  | Phone        | S. Raman (64, father) | R. Lakshmi (58, mother)     |
+| ------- | ------------ | --------------------- | --------------------------- |
+| Priya   | `9000000001` | owner                 | owner                       |
+| Karthik | `9000000002` | contributor           | contributor                 |
+| Lakshmi | `9000000003` | contributor           | – (her consent is recorded) |
+| Anitha  | `9000000004` | contributor           | –                           |
+| Meena   | `9000000005` | –                     | invited (joins on sign-in)  |
 
-Sign in by phone or by email (the **Email** tab on `/sign-in`). With `DEMO_MODE=true`, `priya@example.com` and `karthik@example.com` accept `246810` and no email is sent. They are separate email accounts with no circle yet (phone and email accounts are not linked), so they land on onboarding.
-
-The patient is **S. Raman** (synthetic, 64, male, Coimbatore). Clinicians and the emergency card need no account: they use the share link with its PIN, or the card's QR.
+In `DEMO_MODE` any other valid number also signs in with `246810` and lands on onboarding. Mobile numbers must be 10 digits, or +91 followed by 10 digits. `priya@example.com` and `karthik@example.com` accept `246810` on the **Email** tab (separate accounts with no circle). Clinicians and the emergency card need no account.
 
 ## Demo script (about three minutes)
 

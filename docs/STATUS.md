@@ -159,3 +159,13 @@ npm run dev                   # sign in with +919000000001 / 246810
 - Alerts: WhatsApp for a phone owner when configured, else email when Resend is configured, else in-app. The throttle is unchanged.
 - Env: `RESEND_API_KEY` and `EMAIL_FROM` set together; production refuses to start without Resend or WhatsApp (with the OTP template).
 - Export and delete re-verification works for email accounts (code by email).
+
+## 2026-12-05: two-patient demo family, demo deployment, patient switcher
+
+- Phone rule everywhere (sign-in, invites, patient consent, emergency contact): exactly 10 digits, or +91 and 10 digits; spaces and dashes ignored (`toE164`, `PHONE_ERROR` in `src/lib/safe-next.ts`), checked on the client and the server.
+- `DEMO_MODE`: every valid phone signs in with 246810 (not only the demo phones). `ALLOW_DEMO_DEPLOYMENT=true` lets a production build run with `DEMO_MODE` and no sign-in channel; a demo banner shows on every page. Empty env flags count as false.
+- Several patients per person: `circle` cookie (a selector only; `getActiveMembership` re-checks membership and falls back to the oldest), `POST /app/switch` (404 for non-members), patient switcher in the app shell, "Add another patient" (`/app/onboarding?new=1`). Pending invites are activated on every shell load. Shortcut: at most 5 circles per user (`MAX_CIRCLES_PER_USER`).
+- Seed facts and the simulated ABDM bundle are imported as JSON modules, so the demo fallback works on Vercel.
+- Seed: two patients (S. Raman, 22 documents; R. Lakshmi, 12), five people, known share PINs 2468 and 1357, `--reset-demo`. Details: [DEMO_DATA.md](DEMO_DATA.md). Tests: `tests/integration/seed-demo.test.ts`, `circle-switch.test.ts`, `auth-otp-live.test.ts`, `tests/e2e/patients-and-demo.spec.ts`.
+- Known limits: share PINs are 4 digits; share links last at most 7 days, so reseed before each demo; a user cannot confirm patient consent by a code sent to their own number.
+- No migration.

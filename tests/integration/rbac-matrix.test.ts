@@ -302,6 +302,11 @@ const matrix: Record<string, Entry | Entry[]> = {
 		form: () => ({ phone: `97${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}` })
 	},
 	'/app/review load': view,
+	// The patient switcher names circle A: only its active members may select it.
+	'/app/switch POST': {
+		expect: member('record.view', { idBound: true }),
+		form: (w) => ({ circleId: w.circleId })
+	},
 	...Object.fromEntries(
 		(['verify', 'correct', 'reject'] as const).map((decision) => [
 			`/app/review action:${decision}`,

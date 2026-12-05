@@ -13,7 +13,7 @@ export async function requireOwnCircle(
 ) {
 	const userId = event.locals.user?.id;
 	if (!userId) throw error(401, 'Please sign in to continue.');
-	const membership = await getActiveMembership(getDb(), userId);
+	const membership = await getActiveMembership(getDb(), userId, event.locals.selectedCircle);
 	if (!membership) throw error(404, 'Not found');
 	return requireCircleAccess(event, membership.circleId, capability);
 }

@@ -1,19 +1,36 @@
 import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from 'pdf-lib';
 import type { CareExtraction, ExtractedFact } from '../../src/lib/types/care';
 
-// The synthetic dataset (MASTER_PROMPT section 13): patient S. Raman, 64, male, Coimbatore.
+// The synthetic dataset (MASTER_PROMPT section 13): patient S. Raman, 64, male, Coimbatore, and
+// his wife R. Lakshmi, 58 (the second patient of the two-patient family demo).
 // One source of truth for the PDFs (scripts/generate-synthetic-records.ts) and the expected
 // extraction (scripts/seed-facts.json), so every sourceQuote is text that is really on its page.
 // Everything here is invented. No real person, provider or record.
 
 export const WATERMARK = 'SYNTHETIC — NOT A REAL RECORD';
 
-export const PATIENT = {
+type Patient = {
+	displayName: string;
+	dateOfBirth: string;
+	sex: 'male' | 'female';
+	preferredLanguage: 'ta' | 'en';
+	bloodGroup: 'B+' | 'O+';
+};
+
+export const PATIENT: Patient = {
 	displayName: 'S. Raman',
 	dateOfBirth: '1962-04-10',
-	sex: 'male' as const,
-	preferredLanguage: 'ta' as const,
-	bloodGroup: 'B+' as const
+	sex: 'male',
+	preferredLanguage: 'ta',
+	bloodGroup: 'B+'
+};
+
+export const LAKSHMI: Patient = {
+	displayName: 'R. Lakshmi',
+	dateOfBirth: '1968-02-18',
+	sex: 'female',
+	preferredLanguage: 'ta',
+	bloodGroup: 'O+'
 };
 
 type Style = 'typed' | 'handwritten';
@@ -34,6 +51,8 @@ export type SyntheticRecord = {
 	documentDate: string;
 	language?: string;
 	style?: Style;
+	/** Whose record this is; Raman (PATIENT) when absent. */
+	patient?: Patient;
 	pages: Page[];
 };
 
@@ -545,6 +564,365 @@ export const syntheticRecords: SyntheticRecord[] = [
 	}
 ];
 
+// --- R. Lakshmi (58, female): the second patient --------------------------------------------
+// Type 2 diabetes, hypothyroidism, knee osteoarthritis, a documented penicillin allergy and one
+// day-care admission (right knee arthroscopy, 2025). Keys start with `lakshmi-` so every title is
+// unique across both circles (seed facts match by title).
+
+const endoE: Provider = { name: 'Endocrinologist E (synthetic)', kind: 'clinic' };
+const orthoG: Provider = { name: 'Orthopaedic Clinic G (synthetic)', kind: 'hospital' };
+
+const forLakshmi = (record: SyntheticRecord): SyntheticRecord => ({
+	...record,
+	key: `lakshmi-${record.key}`,
+	patient: LAKSHMI
+});
+const tsh = (value: string, date: string, flag?: string) =>
+	lab(
+		`TSH: ${value} uIU/mL (0.4 - 4.5)${flag ? ` ${flag}` : ''}`,
+		'TSH',
+		value,
+		'uIU/mL',
+		'0.4 - 4.5',
+		date,
+		flag
+	);
+const creatinineF = (value: string, date: string) =>
+	lab(
+		`Serum creatinine: ${value} mg/dL (0.6 - 1.1)`,
+		'Serum creatinine',
+		value,
+		'mg/dL',
+		'0.6 - 1.1',
+		date
+	);
+
+export const lakshmiRecords: SyntheticRecord[] = [
+	forLakshmi({
+		key: 'ortho-g-consultation-2025-04',
+		heading: 'Consultation note',
+		provider: orthoG,
+		documentType: 'consultation_note',
+		documentDate: '2025-04-22',
+		pages: [
+			{
+				lines: [
+					'Knee pain for 2 years, worse on stairs.',
+					'Diagnosis: Bilateral knee osteoarthritis, right worse than left',
+					'Tab. Paracetamol 650 mg SOS for pain',
+					'Quadriceps strengthening exercises daily.',
+					'Plan: right knee arthroscopy (day-care) on 12/05/2025.'
+				],
+				facts: [
+					condition(
+						'Diagnosis: Bilateral knee osteoarthritis, right worse than left',
+						'Bilateral knee osteoarthritis, right worse than left'
+					),
+					med(
+						'Tab. Paracetamol 650 mg SOS for pain',
+						'Tab. Paracetamol',
+						'650 mg',
+						'SOS',
+						0.9,
+						'for pain'
+					),
+					advice('Quadriceps strengthening exercises daily.'),
+					followUp('Plan: right knee arthroscopy (day-care) on 12/05/2025.', '2025-05-12')
+				]
+			}
+		]
+	}),
+	forLakshmi({
+		key: 'ortho-g-day-care-summary-2025-05',
+		heading: 'Day-care discharge summary',
+		provider: orthoG,
+		documentType: 'discharge_summary',
+		documentDate: '2025-05-12',
+		pages: [
+			{
+				lines: [
+					'Admitted: 12/05/2025   Discharged: 12/05/2025',
+					'Procedure: Right knee arthroscopic debridement, 12/05/2025',
+					'Known type 2 diabetes mellitus',
+					'Known hypothyroidism',
+					'Allergy: Penicillin (hives), documented'
+				],
+				facts: [
+					{
+						kind: 'admission',
+						sourceQuote: 'Admitted: 12/05/2025   Discharged: 12/05/2025',
+						confidence: 0.95,
+						value: {
+							admit_date: '2025-05-12',
+							discharge_date: '2025-05-12',
+							reason_as_written: 'Right knee arthroscopic debridement (day-care)'
+						}
+					},
+					{
+						kind: 'procedure',
+						sourceQuote: 'Procedure: Right knee arthroscopic debridement, 12/05/2025',
+						confidence: 0.95,
+						value: {
+							text_as_written: 'Right knee arthroscopic debridement',
+							date: '2025-05-12'
+						}
+					},
+					condition('Known type 2 diabetes mellitus', 'Type 2 diabetes mellitus'),
+					condition('Known hypothyroidism', 'Hypothyroidism'),
+					{
+						kind: 'allergy',
+						sourceQuote: 'Allergy: Penicillin (hives), documented',
+						confidence: 0.95,
+						value: { substance_as_written: 'Penicillin', reaction_as_written: 'Hives' }
+					}
+				]
+			},
+			{
+				lines: [
+					'DISCHARGE MEDICINES',
+					'1. Tab. Cefuroxime 500 mg BD x 5 days',
+					'2. Tab. Paracetamol 650 mg TDS x 5 days',
+					'Ice pack 3 times a day for 1 week.',
+					'Suture removal on 24/05/2025.',
+					'Dr. G. Prakash (synthetic), Orthopaedic Surgeon'
+				],
+				facts: [
+					med(
+						'1. Tab. Cefuroxime 500 mg BD x 5 days',
+						'Tab. Cefuroxime',
+						'500 mg',
+						'BD',
+						0.95,
+						'x 5 days'
+					),
+					med(
+						'2. Tab. Paracetamol 650 mg TDS x 5 days',
+						'Tab. Paracetamol',
+						'650 mg',
+						'TDS',
+						0.95,
+						'x 5 days'
+					),
+					advice('Ice pack 3 times a day for 1 week.'),
+					followUp('Suture removal on 24/05/2025.', '2025-05-24')
+				]
+			}
+		]
+	}),
+	forLakshmi({
+		key: 'gp-clinic-b-prescription-2025-06',
+		heading: 'Prescription',
+		provider: gpB,
+		documentType: 'prescription',
+		documentDate: '2025-06-14',
+		style: 'handwritten',
+		pages: [
+			{
+				lines: [
+					'Rx',
+					'Tab. Glycomet 500 mg 1-0-1',
+					'Tab. Thyronorm 50 mcg 1-0-0',
+					// Only "Tab. Ca" survives the smudge: the extractor must say unreadable, never guess.
+					'Tab. Ca',
+					'Review after 3 months',
+					'Dr. B. Selvi (synthetic), MBBS'
+				],
+				smudge: 3,
+				facts: [
+					med('Tab. Glycomet 500 mg 1-0-1', 'Tab. Glycomet', '500 mg', '1-0-1', 0.84),
+					med('Tab. Thyronorm 50 mcg 1-0-0', 'Tab. Thyronorm', '50 mcg', '1-0-0', 0.84),
+					{
+						kind: 'unreadable',
+						sourceQuote: 'Tab. Ca',
+						confidence: 0.2,
+						value: { unreadable: true }
+					},
+					followUp('Review after 3 months', null)
+				]
+			}
+		]
+	}),
+	forLakshmi({
+		key: 'endocrinologist-e-consultation-2025-08',
+		heading: 'Consultation note',
+		provider: endoE,
+		documentType: 'consultation_note',
+		documentDate: '2025-08-20',
+		pages: [
+			{
+				lines: [
+					'Type 2 diabetes mellitus for 9 years.',
+					'Hypothyroidism on thyroxine replacement.',
+					'Tab. Glycomet 500 mg BD after food',
+					'Tab. Thyronorm 50 mcg OD before breakfast',
+					'Review in 6 months (20/02/2026).'
+				],
+				facts: [
+					condition('Type 2 diabetes mellitus for 9 years.', 'Type 2 diabetes mellitus'),
+					condition('Hypothyroidism on thyroxine replacement.', 'Hypothyroidism'),
+					med(
+						'Tab. Glycomet 500 mg BD after food',
+						'Tab. Glycomet',
+						'500 mg',
+						'BD',
+						0.93,
+						'after food'
+					),
+					med(
+						'Tab. Thyronorm 50 mcg OD before breakfast',
+						'Tab. Thyronorm',
+						'50 mcg',
+						'OD',
+						0.93,
+						'before breakfast'
+					),
+					followUp('Review in 6 months (20/02/2026).', '2026-02-20')
+				]
+			}
+		]
+	}),
+	forLakshmi({
+		key: 'endocrinologist-e-consultation-2026-02',
+		heading: 'Consultation note',
+		provider: endoE,
+		documentType: 'consultation_note',
+		documentDate: '2026-02-20',
+		pages: [
+			{
+				lines: [
+					'Six-monthly review.',
+					'Tab. Glycomet 1000 mg BD after food',
+					'Tab. Thyronorm 75 mcg OD before breakfast',
+					'Tab. Jalra 50 mg OD',
+					'Review in 6 months (20/08/2026).'
+				],
+				facts: [
+					med(
+						'Tab. Glycomet 1000 mg BD after food',
+						'Tab. Glycomet',
+						'1000 mg',
+						'BD',
+						0.93,
+						'after food'
+					),
+					med(
+						'Tab. Thyronorm 75 mcg OD before breakfast',
+						'Tab. Thyronorm',
+						'75 mcg',
+						'OD',
+						0.93,
+						'before breakfast'
+					),
+					med('Tab. Jalra 50 mg OD', 'Tab. Jalra', '50 mg', 'OD', 0.93),
+					followUp('Review in 6 months (20/08/2026).', '2026-08-20')
+				]
+			}
+		]
+	}),
+	forLakshmi(
+		labReport('2025-06-10', [
+			hba1c('8.1', '2025-06-10'),
+			tsh('6.8', '2025-06-10', 'H'),
+			creatinineF('0.9', '2025-06-10')
+		])
+	),
+	forLakshmi(
+		labReport('2025-12-12', [
+			hba1c('7.7', '2025-12-12'),
+			tsh('3.9', '2025-12-12'),
+			lab(
+				'Total cholesterol: 210 mg/dL (< 200) H',
+				'Total cholesterol',
+				'210',
+				'mg/dL',
+				'< 200',
+				'2025-12-12',
+				'H'
+			),
+			lab(
+				'LDL cholesterol: 128 mg/dL (< 100) H',
+				'LDL cholesterol',
+				'128',
+				'mg/dL',
+				'< 100',
+				'2025-12-12',
+				'H'
+			),
+			lab(
+				'HDL cholesterol: 48 mg/dL (> 40)',
+				'HDL cholesterol',
+				'48',
+				'mg/dL',
+				'> 40',
+				'2025-12-12'
+			)
+		])
+	),
+	forLakshmi(
+		labReport('2026-06-09', [
+			hba1c('7.2', '2026-06-09'),
+			tsh('2.6', '2026-06-09'),
+			creatinineF('0.9', '2026-06-09')
+		])
+	),
+	forLakshmi(
+		labReport('2026-11-04', [
+			hba1c('7.0', '2026-11-04'),
+			tsh('2.4', '2026-11-04'),
+			lab(
+				'LDL cholesterol: 112 mg/dL (< 100) H',
+				'LDL cholesterol',
+				'112',
+				'mg/dL',
+				'< 100',
+				'2026-11-04',
+				'H'
+			),
+			creatinineF('1.0', '2026-11-04')
+		])
+	),
+	forLakshmi(
+		pharmacyBill('2025-05-12', [
+			'Cefuroxime 500 mg x 10  1  240.00',
+			'Paracetamol 650 mg x 15  1  30.00',
+			'Knee support (pair)  1  450.00'
+		])
+	),
+	forLakshmi(
+		pharmacyBill('2026-03-02', [
+			'Glycomet 1000 mg x 60  1  96.00',
+			'Thyronorm 75 mcg x 100  1  185.00',
+			'Jalra 50 mg x 30  1  410.00'
+		])
+	),
+	forLakshmi({
+		// Tamil in Latin transliteration, for the same font reason as Raman's Tamil page.
+		key: 'gp-clinic-b-tamil-advice-2026-09',
+		heading: 'Advice note (Tamil, transliterated)',
+		provider: gpB,
+		documentType: 'other',
+		documentDate: '2026-09-15',
+		language: 'ta',
+		pages: [
+			{
+				lines: [
+					'Inippu kuraivaaga saappidavum.',
+					'Muzhangaal payirchiyai dhinamum seiyavum.',
+					'Thyroid maathiraiyai kaalaiyil verum vayitril saappidavum.'
+				],
+				facts: [
+					advice('Inippu kuraivaaga saappidavum.', 0.85),
+					advice('Muzhangaal payirchiyai dhinamum seiyavum.', 0.85),
+					advice('Thyroid maathiraiyai kaalaiyil verum vayitril saappidavum.', 0.85)
+				]
+			}
+		]
+	})
+];
+
+/** Both patients' records: what scripts/seed-facts.json and synthetic/ hold. */
+export const allSyntheticRecords = [...syntheticRecords, ...lakshmiRecords];
+
 /** The expected extraction for one record (an entry of scripts/seed-facts.json). */
 export function extractionOf(record: SyntheticRecord): CareExtraction {
 	return {
@@ -590,6 +968,7 @@ export async function renderRecordPdf(record: SyntheticRecord) {
 	const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 	const hand = await pdf.embedFont(StandardFonts.TimesRomanBoldItalic);
 	const handwritten = record.style === 'handwritten';
+	const patient = record.patient ?? PATIENT;
 
 	record.pages.forEach((spec, index) => {
 		const page = pdf.addPage([595.28, 841.89]);
@@ -611,7 +990,7 @@ export async function renderRecordPdf(record: SyntheticRecord) {
 		});
 		page.drawText(record.heading, { x: 40, y: height - 108, size: 14, font: bold, color: ink });
 		page.drawText(
-			`Patient: ${PATIENT.displayName} | Male | DOB ${dmy(PATIENT.dateOfBirth)} | Date: ${dmy(record.documentDate)}`,
+			`Patient: ${patient.displayName} | ${patient.sex === 'male' ? 'Male' : 'Female'} | DOB ${dmy(patient.dateOfBirth)} | Date: ${dmy(record.documentDate)}`,
 			{ x: 40, y: height - 128, size: 10, font: regular, color: ink }
 		);
 		page.drawLine({

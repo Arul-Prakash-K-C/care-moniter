@@ -10,7 +10,7 @@ import { getDb, type Database } from '$lib/server/db';
 import { user } from '$lib/server/db/schema/auth';
 import { careCircleMember } from '$lib/server/db/schema/care';
 import { AppError } from '$lib/server/errors';
-import { toE164 } from '$lib/safe-next';
+import { PHONE_ERROR, toE164 } from '$lib/safe-next';
 
 /** The app secret used to key phone hashes and consent OTP MACs. */
 export function appSecret() {
@@ -88,8 +88,7 @@ export async function inviteMember(
 	const phone = byEmail ? null : toE164(input.phone ?? '');
 	if (byEmail && (!email || !emailPattern.test(email) || !realEmail(email)))
 		throw new AppError('VALIDATION_ERROR', 'Enter an email address, for example name@example.com.');
-	if (!byEmail && !phone)
-		throw new AppError('VALIDATION_ERROR', 'Enter a mobile number, for example 98765 43210.');
+	if (!byEmail && !phone) throw new AppError('VALIDATION_ERROR', PHONE_ERROR);
 	const phoneHash = phone ? hashPhone(phone) : null;
 	const emailHash = email ? hashEmail(email) : null;
 

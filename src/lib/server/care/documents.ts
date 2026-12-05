@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { and, asc, count, desc, eq, gte, inArray, lt, lte, or, sql, type SQL } from 'drizzle-orm';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { z } from 'zod';
@@ -36,6 +35,7 @@ import { getActiveMembership, requireCircleAccess, type CircleAccess } from './a
 import type { Capability } from './capabilities';
 import { applyFact, detachFact, mapExtraction, refreshEncounter } from './extraction-mapper';
 import { matchProvider } from './processing';
+import bundledAbdmBundle from '../../../../scripts/simulated-abdm-bundle.json';
 
 // Documents, uploads, the review queue and the simulated ABDM import (MASTER_PROMPT sections 7
 // and 11). Callers have already passed requireCircleAccess; every query is scoped by circle id.
@@ -49,7 +49,7 @@ export const MAX_UPLOAD_FILES = 20;
 export async function requireMyCircle(event: Pick<RequestEvent, 'locals'>, capability: Capability) {
 	const userId = event.locals.user?.id;
 	if (!userId) throw error(401, 'Please sign in to continue.');
-	const membership = await getActiveMembership(getDb(), userId);
+	const membership = await getActiveMembership(getDb(), userId, event.locals.selectedCircle);
 	if (!membership) throw error(404, 'Not found');
 	return requireCircleAccess(event, membership.circleId, capability);
 }
@@ -521,11 +521,14 @@ export const simulatedAbdmBundle = z.object({
 });
 export type SimulatedAbdmBundle = z.infer<typeof simulatedAbdmBundle>;
 
-export const defaultAbdmBundlePath = () => path.resolve('scripts/simulated-abdm-bundle.json');
-
-export async function loadSimulatedAbdmBundle(file = defaultAbdmBundlePath()) {
+/**
+ * The simulated ABDM bundle: scripts/simulated-abdm-bundle.json, imported as a JSON module so the
+ * server build carries it; a path reads that file from disk instead (tests).
+ */
+export async function loadSimulatedAbdmBundle(file?: string) {
 	try {
-		const parsed = simulatedAbdmBundle.safeParse(JSON.parse(await readFile(file, 'utf8')));
+		const raw: unknown = file ? JSON.parse(await readFile(file, 'utf8')) : bundledAbdmBundle;
+		const parsed = simulatedAbdmBundle.safeParse(raw);
 		return parsed.success ? parsed.data : null;
 	} catch {
 		return null;

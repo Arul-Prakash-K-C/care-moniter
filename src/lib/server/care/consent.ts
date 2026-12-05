@@ -15,7 +15,7 @@ import { careConsent, careEmergencyCard, careShare } from '$lib/server/db/schema
 import { AppError } from '$lib/server/errors';
 import { sendWhatsAppTemplate } from '$lib/server/integrations/meta-whatsapp';
 import { DEMO_OTP } from '$lib/server/auth';
-import { toE164 } from '$lib/safe-next';
+import { PHONE_ERROR, toE164 } from '$lib/safe-next';
 
 // Versioned consent, after SymphoCare's patient-portal/consent.ts: policy version, status,
 // granted and withdrawn timestamps. A withdrawal keeps the row (history); granting again adds one.
@@ -177,11 +177,7 @@ export async function startPatientOtp(
 	input: { circleId: string; userId: string; phone: string; now?: Date }
 ) {
 	const phone = toE164(input.phone ?? '');
-	if (!phone)
-		throw new AppError(
-			'VALIDATION_ERROR',
-			"Enter the patient's mobile number, for example 98765 43210."
-		);
+	if (!phone) throw new AppError('VALIDATION_ERROR', PHONE_ERROR);
 	const [caller] = await db
 		.select({ phone: user.phoneNumber })
 		.from(user)

@@ -2,6 +2,7 @@ import type { Handle, HandleServerError } from '@sveltejs/kit';
 import { building, dev } from '$app/environment';
 import { svelteKitHandler } from 'better-auth/svelte-kit';
 import { getAuth, realEmail } from '$lib/server/auth';
+import { CIRCLE_COOKIE } from '$lib/server/care/access';
 import { AppError } from '$lib/server/errors';
 import { safeLog } from '$lib/server/logging';
 import { requestContextStorage } from '$lib/server/request-context';
@@ -33,6 +34,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.requestId = crypto.randomUUID();
 	event.locals.user = null;
 	event.locals.session = null;
+	event.locals.selectedCircle = event.cookies.get(CIRCLE_COOKIE) ?? null;
 	const { pathname } = event.url;
 
 	return requestContextStorage.run(new Map(), async () => {

@@ -25,7 +25,9 @@ const brandToGeneric: Record<string, string> = {
 	plavix: 'clopidogrel',
 	ecosprin: 'aspirin',
 	amaryl: 'glimepiride',
-	lipitor: 'atorvastatin'
+	lipitor: 'atorvastatin',
+	thyronorm: 'levothyroxine',
+	jalra: 'vildagliptin'
 };
 
 /** MASTER_PROMPT section 7: used only to list these medicines first, never for advice. */

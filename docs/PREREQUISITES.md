@@ -32,7 +32,7 @@ Without 2 and 3 the demo still runs on pre-extracted facts and typed voice notes
 
 ## C. Production checks before going live
 
-- `NODE_ENV=production`, `DEMO_MODE` unset, `PROCESS_INLINE` unset or `true` as decided.
+- `NODE_ENV=production`, `DEMO_MODE` and `ALLOW_DEMO_DEPLOYMENT` unset, `PROCESS_INLINE` unset or `true` as decided.
 - `npm run db:migrate` against the production branch from a trusted machine or the CI deploy step.
 - The app refuses to start in production without a database, bucket and auth secret (enforced in `config/env.ts`).
 - All CI jobs green; the security review checklist in `MASTER_PROMPT.md` section 15 ticked.
@@ -41,3 +41,7 @@ Without 2 and 3 the demo still runs on pre-extracted facts and typed voice notes
 ## Email sign-in (Resend)
 
 Resend is a sign-in channel alongside WhatsApp: set `RESEND_API_KEY` and `EMAIL_FROM` (for example `CareThread <codes@your-domain>`). With Resend set, alerts also go to an email owner when WhatsApp is not configured. A production deployment needs Resend or WhatsApp, or it fails at startup. Sending to anyone other than the Resend account owner needs the sender's domain (the one in `EMAIL_FROM`) verified in Resend (SPF and DKIM DNS records).
+
+## Demo deployment (hackathon only)
+
+A production build refuses `DEMO_MODE=true` unless `ALLOW_DEMO_DEPLOYMENT=true` is also set. With both, any valid mobile number signs in with code 246810, no sign-in channel is required, and every page shows a "Demo deployment — synthetic data" banner. Seed the deployment from a trusted laptop with `npm run db:seed -- --reset-demo` (see [DEMO_DATA.md](DEMO_DATA.md)). **Remove both variables before any real user signs up.**

@@ -162,7 +162,7 @@
 							class="w-full rounded-lg border-slate-300 px-3 py-3"
 							type="tel"
 							name="phone"
-							inputmode="tel"
+							inputmode="numeric"
 							autocomplete="tel"
 							placeholder="+91 98765 43210"
 							required

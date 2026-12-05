@@ -67,6 +67,33 @@ describe('env validation', () => {
 		expect(() => parseServerEnv({ ...prod, ...patch })).toThrow(name);
 	});
 
+	it('refuses DEMO_MODE in production unless ALLOW_DEMO_DEPLOYMENT is also true', () => {
+		expect(() => parseServerEnv({ ...prod, DEMO_MODE: 'true' })).toThrow('ALLOW_DEMO_DEPLOYMENT');
+		expect(() =>
+			parseServerEnv({ ...prod, DEMO_MODE: 'true', ALLOW_DEMO_DEPLOYMENT: 'false' })
+		).toThrow('DEMO_MODE');
+		expect(
+			parseServerEnv({ ...prod, DEMO_MODE: 'true', ALLOW_DEMO_DEPLOYMENT: 'true' }).DEMO_MODE
+		).toBe('true');
+	});
+
+	it('lets a demo deployment run without a message channel, but never without storage or Postgres', () => {
+		const demo = {
+			...prod,
+			DEMO_MODE: 'true',
+			ALLOW_DEMO_DEPLOYMENT: 'true',
+			RESEND_API_KEY: undefined,
+			EMAIL_FROM: undefined
+		};
+		expect(parseServerEnv(demo).ALLOW_DEMO_DEPLOYMENT).toBe('true');
+		expect(() => parseServerEnv({ ...demo, STORAGE_BUCKET: undefined })).toThrow('STORAGE_BUCKET');
+		expect(() => parseServerEnv({ ...demo, DATABASE_URL: 'pglite:memory' })).toThrow(
+			'DATABASE_URL'
+		);
+		// ALLOW_DEMO_DEPLOYMENT alone does not turn demo mode on.
+		expect(() => parseServerEnv({ ...demo, DEMO_MODE: 'false' })).toThrow('RESEND_API_KEY');
+	});
+
 	it('allows PGlite, no storage and demo mode outside production', () => {
 		expect(parseServerEnv({ DATABASE_URL: 'pglite:memory', DEMO_MODE: 'true' }).DEMO_MODE).toBe(
 			'true'
@@ -81,10 +108,38 @@ describe('safeNext and toE164', () => {
 			expect(safeNext(bad)).toBe('/app');
 	});
 
-	it('defaults 10-digit numbers to +91 and rejects junk', () => {
-		expect(toE164('98765 43210')).toBe('+919876543210');
-		expect(toE164('+44 20 7946 0958')).toBe('+442079460958');
-		expect(toE164('12345')).toBeNull();
+	it('accepts exactly 10 digits or +91 and 10 digits, ignoring spaces and dashes', () => {
+		for (const ok of [
+			'9876543210',
+			'98765 43210',
+			'98765-43210',
+			' 987-654-3210 ',
+			'+919876543210',
+			'+91 98765 43210',
+			'+91-98765-43210'
+		])
+			expect(toE164(ok)).toBe('+919876543210');
+	});
+
+	it('refuses other lengths, country codes and characters', () => {
+		for (const bad of [
+			'',
+			'12345',
+			'987654321',
+			'98765432101',
+			'09876543210',
+			'919876543210',
+			'+9198765432101',
+			'+44 20 7946 0958',
+			'+1 415 555 0100',
+			'+91 98765 4321',
+			'(98765) 43210',
+			'98765.43210',
+			'98765abcde',
+			'+91+9876543210',
+			'91+9876543210'
+		])
+			expect(toE164(bad)).toBeNull();
 	});
 });
 

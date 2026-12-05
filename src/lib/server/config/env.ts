@@ -1,4 +1,5 @@
 import { env } from '$env/dynamic/private';
+import { env as publicEnv } from '$env/dynamic/public';
 import { z } from 'zod';
 
 const optionalString = z.preprocess(
@@ -9,7 +10,11 @@ const optionalUrl = z.preprocess(
 	(value) => (value === '' ? undefined : value),
 	z.string().url().optional()
 );
-const flag = z.enum(['true', 'false']).default('false');
+/** 'true' or 'false'; unset or empty (as in .env.example) means false. */
+const flag = z.preprocess(
+	(value) => (value === '' ? undefined : value),
+	z.enum(['true', 'false']).default('false')
+);
 /** `CareThread <codes@example.com>` or a bare address. */
 const emailFrom = /^(?:[^<>]*<[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+>|[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+)$/;
 
@@ -76,6 +81,8 @@ export const serverEnvSchema = z
 			z.string().trim().regex(emailFrom).optional()
 		),
 		DEMO_MODE: flag,
+		/** true: a production build may run with DEMO_MODE=true (a synthetic-data demo deployment). */
+		ALLOW_DEMO_DEPLOYMENT: flag,
 		PROCESS_INLINE: z.enum(['true', 'false']).default('true'),
 		CRON_SECRET: optionalString
 	})
@@ -97,9 +104,15 @@ export const serverEnvSchema = z
 			'STORAGE_SECRET_ACCESS_KEY'
 		] as const)
 			if (!value[name]) fail(name, 'Required in production.');
-		if (value.DEMO_MODE === 'true') fail('DEMO_MODE', 'DEMO_MODE must be false in production.');
-		// Without a channel nobody but the demo accounts could sign in.
+		const demoDeployment = value.DEMO_MODE === 'true' && value.ALLOW_DEMO_DEPLOYMENT === 'true';
+		if (value.DEMO_MODE === 'true' && !demoDeployment)
+			fail(
+				'DEMO_MODE',
+				'DEMO_MODE must be false in production (set ALLOW_DEMO_DEPLOYMENT=true only for a synthetic-data demo deployment).'
+			);
+		// Without a channel nobody could sign in; a demo deployment signs everyone in with the demo code.
 		if (
+			!demoDeployment &&
 			!resendConfigured(value) &&
 			!(whatsAppConfigured(value) && value.META_WHATSAPP_OTP_TEMPLATE)
 		)
@@ -133,7 +146,8 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
 }
 
 export function getServerEnv(): ServerEnv {
-	return (cachedEnv ??= parseServerEnv({ ...env, NODE_ENV: process.env.NODE_ENV }));
+	return (cachedEnv ??= // PUBLIC_* variables (PUBLIC_APP_URL) are only in the public env, never in the private one.
+		parseServerEnv({ ...publicEnv, ...env, NODE_ENV: process.env.NODE_ENV }));
 }
 
 export function isDemoMode() {

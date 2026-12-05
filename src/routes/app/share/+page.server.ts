@@ -20,7 +20,7 @@ import { getLang } from '$lib/i18n';
 async function access(event: RequestEvent, capability: Capability, ctx?: CapabilityContext) {
 	const userId = event.locals.user?.id;
 	if (!userId) error(401, 'Please sign in to continue.');
-	const membership = await getActiveMembership(getDb(), userId);
+	const membership = await getActiveMembership(getDb(), userId, event.locals.selectedCircle);
 	if (!membership) error(404, 'Not found');
 	return requireCircleAccess(event, membership.circleId, capability, ctx);
 }

@@ -18,14 +18,15 @@ export function safeNext(value: string | null | undefined, fallback = '/app') {
 	return value;
 }
 
-/** Indian numbers by default: 10 digits become +91…; anything starting with + is kept. */
+/** The server's message for a phone number that toE164 refuses (Tamil copies live in i18n). */
+export const PHONE_ERROR = 'Enter a 10-digit mobile number, or +91 followed by 10 digits.';
+
+/**
+ * The only phone rule in CareThread (sign-in, invites, patient consent OTP, emergency contacts):
+ * exactly 10 digits, or +91 followed by exactly 10 digits. Spaces and dashes are ignored; any
+ * other character, country code or length is refused. Returns `+91XXXXXXXXXX` or null.
+ */
 export function toE164(input: string) {
-	const trimmed = input.trim();
-	const digits = trimmed.replace(/\D/g, '');
-	const value = trimmed.startsWith('+')
-		? `+${digits}`
-		: digits.length === 10
-			? `+91${digits}`
-			: `+${digits}`;
-	return /^\+[1-9]\d{7,14}$/.test(value) ? value : null;
+	const match = /^(?:\+91)?(\d{10})$/.exec(input.trim().replace(/[\s-]/g, ''));
+	return match ? `+91${match[1]}` : null;
 }

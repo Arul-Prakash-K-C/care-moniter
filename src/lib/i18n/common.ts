@@ -24,6 +24,14 @@ export const common = {
 	loading: { en: 'Loading…', ta: 'ஏற்றுகிறது…' },
 	notBuilt: { en: 'Not built yet', ta: 'இன்னும் உருவாக்கப்படவில்லை' },
 	errorTitle: { en: 'Something went wrong', ta: 'ஏதோ தவறு நடந்தது' },
+	demoBanner: {
+		en: 'Demo deployment — synthetic data only. Any mobile number signs in with code 246810.',
+		ta: 'டெமோ பதிப்பு — செயற்கைத் தரவு மட்டும். எந்தக் கைபேசி எண்ணும் 246810 என்ற குறியீட்டுடன் உள்நுழையலாம்.'
+	},
+	patient: { en: 'Patient', ta: 'நோயாளர்' },
+	switchPatient: { en: 'Switch patient', ta: 'நோயாளரை மாற்று' },
+	currentPatient: { en: 'current', ta: 'தற்போது' },
+	addPatient: { en: 'Add another patient', ta: 'மற்றொரு நோயாளரைச் சேர்' },
 	noAdvice: {
 		en: 'CareThread shows what your records say. It does not give medical advice.',
 		ta: 'CareThread உங்கள் பதிவுகளில் உள்ளதைக் காட்டுகிறது. இது மருத்துவ ஆலோசனை வழங்காது.'

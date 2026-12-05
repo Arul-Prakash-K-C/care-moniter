@@ -818,5 +818,563 @@
 				"confidence": 0.85
 			}
 		]
+	},
+	"lakshmi-ortho-g-consultation-2025-04.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2025-04-22",
+		"providerName": "Orthopaedic Clinic G (synthetic)",
+		"providerKind": "hospital",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Bilateral knee osteoarthritis, right worse than left" },
+				"page": 1,
+				"sourceQuote": "Diagnosis: Bilateral knee osteoarthritis, right worse than left",
+				"confidence": 0.93
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Paracetamol",
+					"strength": "650 mg",
+					"frequency": "SOS",
+					"instructions": "for pain"
+				},
+				"page": 1,
+				"sourceQuote": "Tab. Paracetamol 650 mg SOS for pain",
+				"confidence": 0.9
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Quadriceps strengthening exercises daily." },
+				"page": 1,
+				"sourceQuote": "Quadriceps strengthening exercises daily.",
+				"confidence": 0.9
+			},
+			{
+				"kind": "follow_up",
+				"value": {
+					"text": "Plan: right knee arthroscopy (day-care) on 12/05/2025.",
+					"date": "2025-05-12"
+				},
+				"page": 1,
+				"sourceQuote": "Plan: right knee arthroscopy (day-care) on 12/05/2025.",
+				"confidence": 0.9
+			}
+		]
+	},
+	"lakshmi-ortho-g-day-care-summary-2025-05.pdf": {
+		"documentType": "discharge_summary",
+		"documentDate": "2025-05-12",
+		"providerName": "Orthopaedic Clinic G (synthetic)",
+		"providerKind": "hospital",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "admission",
+				"value": {
+					"admit_date": "2025-05-12",
+					"discharge_date": "2025-05-12",
+					"reason_as_written": "Right knee arthroscopic debridement (day-care)"
+				},
+				"page": 1,
+				"sourceQuote": "Admitted: 12/05/2025   Discharged: 12/05/2025",
+				"confidence": 0.95
+			},
+			{
+				"kind": "procedure",
+				"value": { "text_as_written": "Right knee arthroscopic debridement", "date": "2025-05-12" },
+				"page": 1,
+				"sourceQuote": "Procedure: Right knee arthroscopic debridement, 12/05/2025",
+				"confidence": 0.95
+			},
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Type 2 diabetes mellitus" },
+				"page": 1,
+				"sourceQuote": "Known type 2 diabetes mellitus",
+				"confidence": 0.93
+			},
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Hypothyroidism" },
+				"page": 1,
+				"sourceQuote": "Known hypothyroidism",
+				"confidence": 0.93
+			},
+			{
+				"kind": "allergy",
+				"value": { "substance_as_written": "Penicillin", "reaction_as_written": "Hives" },
+				"page": 1,
+				"sourceQuote": "Allergy: Penicillin (hives), documented",
+				"confidence": 0.95
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Cefuroxime",
+					"strength": "500 mg",
+					"frequency": "BD",
+					"instructions": "x 5 days"
+				},
+				"page": 2,
+				"sourceQuote": "1. Tab. Cefuroxime 500 mg BD x 5 days",
+				"confidence": 0.95
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Paracetamol",
+					"strength": "650 mg",
+					"frequency": "TDS",
+					"instructions": "x 5 days"
+				},
+				"page": 2,
+				"sourceQuote": "2. Tab. Paracetamol 650 mg TDS x 5 days",
+				"confidence": 0.95
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Ice pack 3 times a day for 1 week." },
+				"page": 2,
+				"sourceQuote": "Ice pack 3 times a day for 1 week.",
+				"confidence": 0.9
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Suture removal on 24/05/2025.", "date": "2025-05-24" },
+				"page": 2,
+				"sourceQuote": "Suture removal on 24/05/2025.",
+				"confidence": 0.9
+			}
+		]
+	},
+	"lakshmi-gp-clinic-b-prescription-2025-06.pdf": {
+		"documentType": "prescription",
+		"documentDate": "2025-06-14",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Glycomet", "strength": "500 mg", "frequency": "1-0-1" },
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg 1-0-1",
+				"confidence": 0.84
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Thyronorm",
+					"strength": "50 mcg",
+					"frequency": "1-0-0"
+				},
+				"page": 1,
+				"sourceQuote": "Tab. Thyronorm 50 mcg 1-0-0",
+				"confidence": 0.84
+			},
+			{
+				"kind": "unreadable",
+				"value": { "unreadable": true },
+				"page": 1,
+				"sourceQuote": "Tab. Ca",
+				"confidence": 0.2
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review after 3 months", "date": null },
+				"page": 1,
+				"sourceQuote": "Review after 3 months",
+				"confidence": 0.9
+			}
+		]
+	},
+	"lakshmi-endocrinologist-e-consultation-2025-08.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2025-08-20",
+		"providerName": "Endocrinologist E (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Type 2 diabetes mellitus" },
+				"page": 1,
+				"sourceQuote": "Type 2 diabetes mellitus for 9 years.",
+				"confidence": 0.93
+			},
+			{
+				"kind": "condition",
+				"value": { "text_as_written": "Hypothyroidism" },
+				"page": 1,
+				"sourceQuote": "Hypothyroidism on thyroxine replacement.",
+				"confidence": 0.93
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Glycomet",
+					"strength": "500 mg",
+					"frequency": "BD",
+					"instructions": "after food"
+				},
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 500 mg BD after food",
+				"confidence": 0.93
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Thyronorm",
+					"strength": "50 mcg",
+					"frequency": "OD",
+					"instructions": "before breakfast"
+				},
+				"page": 1,
+				"sourceQuote": "Tab. Thyronorm 50 mcg OD before breakfast",
+				"confidence": 0.93
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review in 6 months (20/02/2026).", "date": "2026-02-20" },
+				"page": 1,
+				"sourceQuote": "Review in 6 months (20/02/2026).",
+				"confidence": 0.9
+			}
+		]
+	},
+	"lakshmi-endocrinologist-e-consultation-2026-02.pdf": {
+		"documentType": "consultation_note",
+		"documentDate": "2026-02-20",
+		"providerName": "Endocrinologist E (synthetic)",
+		"providerKind": "clinic",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Glycomet",
+					"strength": "1000 mg",
+					"frequency": "BD",
+					"instructions": "after food"
+				},
+				"page": 1,
+				"sourceQuote": "Tab. Glycomet 1000 mg BD after food",
+				"confidence": 0.93
+			},
+			{
+				"kind": "medication",
+				"value": {
+					"name_as_written": "Tab. Thyronorm",
+					"strength": "75 mcg",
+					"frequency": "OD",
+					"instructions": "before breakfast"
+				},
+				"page": 1,
+				"sourceQuote": "Tab. Thyronorm 75 mcg OD before breakfast",
+				"confidence": 0.93
+			},
+			{
+				"kind": "medication",
+				"value": { "name_as_written": "Tab. Jalra", "strength": "50 mg", "frequency": "OD" },
+				"page": 1,
+				"sourceQuote": "Tab. Jalra 50 mg OD",
+				"confidence": 0.93
+			},
+			{
+				"kind": "follow_up",
+				"value": { "text": "Review in 6 months (20/08/2026).", "date": "2026-08-20" },
+				"page": 1,
+				"sourceQuote": "Review in 6 months (20/08/2026).",
+				"confidence": 0.9
+			}
+		]
+	},
+	"lakshmi-lab-d-report-2025-06.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2025-06-10",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "8.1",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2025-06-10"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 8.1 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "TSH",
+					"value": "6.8",
+					"unit": "uIU/mL",
+					"reference_range_as_printed": "0.4 - 4.5",
+					"flag_as_printed": "H",
+					"sample_date": "2025-06-10"
+				},
+				"page": 1,
+				"sourceQuote": "TSH: 6.8 uIU/mL (0.4 - 4.5) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Serum creatinine",
+					"value": "0.9",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "0.6 - 1.1",
+					"sample_date": "2025-06-10"
+				},
+				"page": 1,
+				"sourceQuote": "Serum creatinine: 0.9 mg/dL (0.6 - 1.1)",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lakshmi-lab-d-report-2025-12.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2025-12-12",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "7.7",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2025-12-12"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 7.7 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "TSH",
+					"value": "3.9",
+					"unit": "uIU/mL",
+					"reference_range_as_printed": "0.4 - 4.5",
+					"sample_date": "2025-12-12"
+				},
+				"page": 1,
+				"sourceQuote": "TSH: 3.9 uIU/mL (0.4 - 4.5)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Total cholesterol",
+					"value": "210",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "< 200",
+					"flag_as_printed": "H",
+					"sample_date": "2025-12-12"
+				},
+				"page": 1,
+				"sourceQuote": "Total cholesterol: 210 mg/dL (< 200) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "LDL cholesterol",
+					"value": "128",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "< 100",
+					"flag_as_printed": "H",
+					"sample_date": "2025-12-12"
+				},
+				"page": 1,
+				"sourceQuote": "LDL cholesterol: 128 mg/dL (< 100) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HDL cholesterol",
+					"value": "48",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "> 40",
+					"sample_date": "2025-12-12"
+				},
+				"page": 1,
+				"sourceQuote": "HDL cholesterol: 48 mg/dL (> 40)",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lakshmi-lab-d-report-2026-06.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2026-06-09",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "7.2",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2026-06-09"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 7.2 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "TSH",
+					"value": "2.6",
+					"unit": "uIU/mL",
+					"reference_range_as_printed": "0.4 - 4.5",
+					"sample_date": "2026-06-09"
+				},
+				"page": 1,
+				"sourceQuote": "TSH: 2.6 uIU/mL (0.4 - 4.5)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Serum creatinine",
+					"value": "0.9",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "0.6 - 1.1",
+					"sample_date": "2026-06-09"
+				},
+				"page": 1,
+				"sourceQuote": "Serum creatinine: 0.9 mg/dL (0.6 - 1.1)",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lakshmi-lab-d-report-2026-11.pdf": {
+		"documentType": "lab_report",
+		"documentDate": "2026-11-04",
+		"providerName": "Lab D (synthetic)",
+		"providerKind": "lab",
+		"language": "en",
+		"facts": [
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "HbA1c",
+					"value": "7.0",
+					"unit": "%",
+					"reference_range_as_printed": "4.0 - 5.6",
+					"flag_as_printed": "H",
+					"sample_date": "2026-11-04"
+				},
+				"page": 1,
+				"sourceQuote": "HbA1c: 7.0 % (4.0 - 5.6) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "TSH",
+					"value": "2.4",
+					"unit": "uIU/mL",
+					"reference_range_as_printed": "0.4 - 4.5",
+					"sample_date": "2026-11-04"
+				},
+				"page": 1,
+				"sourceQuote": "TSH: 2.4 uIU/mL (0.4 - 4.5)",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "LDL cholesterol",
+					"value": "112",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "< 100",
+					"flag_as_printed": "H",
+					"sample_date": "2026-11-04"
+				},
+				"page": 1,
+				"sourceQuote": "LDL cholesterol: 112 mg/dL (< 100) H",
+				"confidence": 0.95
+			},
+			{
+				"kind": "lab_result",
+				"value": {
+					"test_as_written": "Serum creatinine",
+					"value": "1.0",
+					"unit": "mg/dL",
+					"reference_range_as_printed": "0.6 - 1.1",
+					"sample_date": "2026-11-04"
+				},
+				"page": 1,
+				"sourceQuote": "Serum creatinine: 1.0 mg/dL (0.6 - 1.1)",
+				"confidence": 0.95
+			}
+		]
+	},
+	"lakshmi-pharmacy-bill-2025-05.pdf": {
+		"documentType": "bill",
+		"documentDate": "2025-05-12",
+		"providerName": "Pharmacy P (synthetic)",
+		"providerKind": "pharmacy",
+		"language": "en",
+		"facts": []
+	},
+	"lakshmi-pharmacy-bill-2026-03.pdf": {
+		"documentType": "bill",
+		"documentDate": "2026-03-02",
+		"providerName": "Pharmacy P (synthetic)",
+		"providerKind": "pharmacy",
+		"language": "en",
+		"facts": []
+	},
+	"lakshmi-gp-clinic-b-tamil-advice-2026-09.pdf": {
+		"documentType": "other",
+		"documentDate": "2026-09-15",
+		"providerName": "GP Clinic B (synthetic)",
+		"providerKind": "clinic",
+		"language": "ta",
+		"facts": [
+			{
+				"kind": "advice",
+				"value": { "text": "Inippu kuraivaaga saappidavum." },
+				"page": 1,
+				"sourceQuote": "Inippu kuraivaaga saappidavum.",
+				"confidence": 0.85
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Muzhangaal payirchiyai dhinamum seiyavum." },
+				"page": 1,
+				"sourceQuote": "Muzhangaal payirchiyai dhinamum seiyavum.",
+				"confidence": 0.85
+			},
+			{
+				"kind": "advice",
+				"value": { "text": "Thyroid maathiraiyai kaalaiyil verum vayitril saappidavum." },
+				"page": 1,
+				"sourceQuote": "Thyroid maathiraiyai kaalaiyil verum vayitril saappidavum.",
+				"confidence": 0.85
+			}
+		]
 	}
 }

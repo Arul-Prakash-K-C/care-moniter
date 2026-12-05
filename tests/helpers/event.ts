@@ -48,7 +48,9 @@ export function fakeEvent(options: FakeEventOptions = {}) {
 				: null,
 			session: options.user
 				? { id: 'test-session', createdAt: now, expiresAt: new Date(now.getTime() + 864e5) }
-				: null
+				: null,
+			// As hooks.server.ts does: the `circle` cookie at the start of the request.
+			selectedCircle: options.cookies?.circle ?? null
 		},
 		cookies: {
 			get: (name: string) => jar.get(name),

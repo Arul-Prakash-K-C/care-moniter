@@ -17,7 +17,9 @@
 		Upload,
 		Users,
 		ChartColumn,
-		CalendarDays
+		CalendarDays,
+		Check,
+		Plus
 	} from '@lucide/svelte';
 	import type { Component } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -25,6 +27,7 @@
 	import { authClient } from '$lib/auth-client';
 	import Modal from '$lib/components/ui/modal.svelte';
 	import { t } from '$lib/i18n';
+	import { circle } from '$lib/i18n/circle';
 	import { common } from '$lib/i18n/common';
 
 	let { data, children } = $props();
@@ -55,6 +58,9 @@
 	let moreOpen = $state(false);
 	let signingOut = $state(false);
 	const label = (key: NavKey) => t(common, key, data.lang);
+	const roleLabel = (role: string) =>
+		t(circle, role === 'owner' ? 'roleOwner' : 'roleContributor', data.lang);
+	const currentPatient = $derived(data.circles.find((item) => item.id === data.circleId));
 	const hasCircle = $derived(Boolean(data.circleId));
 
 	function isActive(href: string) {
@@ -92,6 +98,68 @@
 	</a>
 {/snippet}
 
+{#snippet patientSwitcher(close?: () => void)}
+	<section
+		class="mb-3 flex flex-col gap-1 border-b border-[var(--sc-border)] pb-3"
+		aria-label={label('switchPatient')}
+		data-testid="patient-switcher"
+	>
+		{#if data.circles.length > 1}
+			<h2 class="px-3 text-xs font-semibold tracking-wide text-[var(--sc-muted)] uppercase">
+				{label('patient')}
+			</h2>
+			<ul class="flex flex-col gap-1">
+				{#each data.circles as item (item.id)}
+					{@const role = roleLabel(item.role)}
+					<li>
+						{#if item.id === data.circleId}
+							<p
+								aria-current="true"
+								class="flex min-h-11 items-center gap-3 rounded-lg bg-teal-50 px-3 text-sm font-semibold text-[var(--sc-primary)]"
+							>
+								<Check size={18} aria-hidden="true" />
+								<span class="min-w-0 flex-1">
+									<span class="block truncate">{item.patientName}</span>
+									<span class="block text-xs font-medium text-[var(--sc-muted)]"
+										>{role} · {label('currentPatient')}</span
+									>
+								</span>
+							</p>
+						{:else}
+							<!-- Plain POST: the server checks membership, sets the cookie and reloads /app. -->
+							<form method="POST" action="/app/switch">
+								<input type="hidden" name="circleId" value={item.id} />
+								<button
+									type="submit"
+									class="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm font-semibold text-slate-700 hover:bg-slate-100"
+								>
+									<span class="w-[18px]" aria-hidden="true"></span>
+									<span class="min-w-0 flex-1">
+										<span class="block truncate"
+											><span class="sr-only"
+												>{label('switchPatient')}:
+											</span>{item.patientName}</span
+										>
+										<span class="block text-xs font-medium text-[var(--sc-muted)]">{role}</span>
+									</span>
+								</button>
+							</form>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
+		<!-- Anyone signed in may start a circle for another person; they own that one only. -->
+		<a
+			href="/app/onboarding?new=1"
+			onclick={close}
+			class="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold text-slate-700 no-underline hover:bg-slate-100"
+		>
+			<Plus size={18} aria-hidden="true" />{label('addPatient')}
+		</a>
+	</section>
+{/snippet}
+
 <div class="min-h-dvh lg:flex">
 	{#if hasCircle}
 		<aside
@@ -104,6 +172,7 @@
 			>
 				<Activity size={20} aria-hidden="true" />CareThread
 			</a>
+			{@render patientSwitcher()}
 			<nav class="flex flex-col gap-1">
 				{#each [...primary, ...secondary] as item (item.href)}{@render navLink(item)}{/each}
 			</nav>
@@ -123,6 +192,25 @@
 			? 'pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-8'
 			: 'pb-8'}"
 	>
+		{#if data.circles.length > 1 && currentPatient}
+			<!-- Phones: which patient is open, and a way to the switcher (in the More sheet). -->
+			<div
+				class="mb-3 flex items-center gap-2 rounded-lg border border-[var(--sc-border)] bg-white px-3 py-1.5 text-sm lg:hidden"
+			>
+				<span class="min-w-0 flex-1 truncate"
+					><span class="text-[var(--sc-muted)]">{label('patient')}:</span>
+					<strong>{currentPatient.patientName}</strong></span
+				>
+				<button
+					type="button"
+					onclick={() => (moreOpen = true)}
+					aria-haspopup="dialog"
+					class="min-h-11 cursor-pointer rounded-lg px-2 font-semibold text-[var(--sc-primary)] hover:bg-slate-100"
+				>
+					{label('switchPatient')}
+				</button>
+			</div>
+		{/if}
 		{@render children()}
 	</main>
 
@@ -159,6 +247,7 @@
 		</nav>
 
 		<Modal bind:open={moreOpen} title={label('more')}>
+			{@render patientSwitcher(() => (moreOpen = false))}
 			<nav class="flex flex-col gap-1" aria-label={label('more')}>
 				{#each secondary as item (item.href)}{@render navLink(
 						item,

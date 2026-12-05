@@ -21,7 +21,7 @@ import { loadTimeline } from './timeline';
 export async function currentCircleId(db: Database, event: Pick<RequestEvent, 'locals'>) {
 	const userId = event.locals.user?.id;
 	if (!userId) throw error(401, 'Please sign in to continue.');
-	return (await getActiveMembership(db, userId))?.circleId ?? null;
+	return (await getActiveMembership(db, userId, event.locals.selectedCircle))?.circleId ?? null;
 }
 
 /** The caller's circle, access-checked for `capability` (404 when they belong to none). */

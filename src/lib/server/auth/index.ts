@@ -18,19 +18,28 @@ import { AppError } from '$lib/server/errors';
 import { sendWhatsAppTemplate } from '$lib/server/integrations/meta-whatsapp';
 import { sendEmail } from '$lib/server/integrations/resend';
 import { safeLog } from '$lib/server/logging';
+import { toE164 } from '$lib/safe-next';
 
 export const SESSION_LIFETIME_SECONDS = 60 * 60 * 24 * 30;
 /** Export, delete and role changes need an OTP sign-in at most this long ago. */
 export const RECENT_VERIFICATION_SECONDS = 10 * 60;
 const OTP_EXPIRES_SECONDS = 5 * 60;
 
-/** Seeded synthetic accounts (Priya, Karthik) that accept DEMO_OTP when DEMO_MODE=true. */
-export const DEMO_PHONES = ['+919000000001', '+919000000002'] as const;
+/**
+ * The seeded synthetic family (Priya, Karthik, Lakshmi, Anitha, Meena). In DEMO_MODE every valid
+ * phone accepts DEMO_OTP; this list is what the seed creates and what `--reset-demo` clears.
+ */
+export const DEMO_PHONES = [
+	'+919000000001',
+	'+919000000002',
+	'+919000000003',
+	'+919000000004',
+	'+919000000005'
+] as const;
 export const DEMO_OTP = '246810';
 /** Synthetic email accounts that accept DEMO_OTP when DEMO_MODE=true. Nothing is sent to them. */
 export const DEMO_EMAILS = ['priya@example.com', 'karthik@example.com'] as const;
 
-const e164 = /^\+[1-9]\d{7,14}$/;
 const PLACEHOLDER_DOMAIN = '@phone.carethread.invalid';
 
 /** Non-deliverable placeholder: Better Auth requires an email for phone accounts; never sent to. */
@@ -41,10 +50,6 @@ export function placeholderEmail(phone: string) {
 /** The user's own sign-in email, or null for a phone account's placeholder. */
 export function realEmail(email: string | null | undefined) {
 	return email && !email.endsWith(PLACEHOLDER_DOMAIN) ? email : null;
-}
-
-export function isDemoPhone(phone: string) {
-	return (DEMO_PHONES as readonly string[]).includes(phone);
 }
 
 export function isDemoEmail(email: string) {
@@ -66,15 +71,15 @@ type OtpContext = {
 
 /**
  * Delivers the sign-in code. Never logs the code or the phone number.
- * Demo accounts in DEMO_MODE: the random code Better Auth just stored is replaced by DEMO_OTP
+ * In DEMO_MODE every (valid) phone: the random code Better Auth just stored is replaced by DEMO_OTP
  * (stored as `<code>:<attempts>`, the plugin's own format), so expiry and attempt limits still
- * apply. tests/integration/auth-otp.test.ts pins this format.
+ * apply, and nothing is sent. tests/integration/auth-otp.test.ts pins this format.
  */
 async function sendOtp(
 	{ phoneNumber, code }: { phoneNumber: string; code: string },
 	ctx?: unknown
 ) {
-	if (isDemoMode() && isDemoPhone(phoneNumber)) {
+	if (isDemoMode()) {
 		const adapter = (ctx as OtpContext | undefined)?.context.internalAdapter;
 		if (!adapter)
 			throw new APIError('INTERNAL_SERVER_ERROR', { message: 'OTP store unavailable.' });
@@ -189,7 +194,8 @@ function createAuth() {
 				otpLength: 6,
 				expiresIn: OTP_EXPIRES_SECONDS,
 				allowedAttempts: 5,
-				phoneNumberValidator: (value) => e164.test(value),
+				// Only the normalised form (+91 and 10 digits) is accepted; the client normalises first.
+				phoneNumberValidator: (value) => toE164(value) === value,
 				sendOTP: sendOtp,
 				signUpOnVerification: {
 					getTempEmail: placeholderEmail,

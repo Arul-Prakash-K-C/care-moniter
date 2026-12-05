@@ -18,8 +18,8 @@ export const signIn = {
 	phoneLabel: { en: 'Mobile number', ta: 'கைபேசி எண்' },
 	emailLabel: { en: 'Email address', ta: 'மின்னஞ்சல் முகவரி' },
 	phoneInvalid: {
-		en: 'Enter a mobile number, for example 98765 43210 or +91 98765 43210.',
-		ta: 'கைபேசி எண்ணை உள்ளிடவும், எ.கா. 98765 43210 அல்லது +91 98765 43210.'
+		en: 'Enter a 10-digit mobile number, or +91 followed by 10 digits.',
+		ta: '10 இலக்க கைபேசி எண்ணை, அல்லது +91 உடன் 10 இலக்கங்களை உள்ளிடவும்.'
 	},
 	emailInvalid: {
 		en: 'Enter an email address, for example name@example.com.',

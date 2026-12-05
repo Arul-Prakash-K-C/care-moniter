@@ -46,15 +46,34 @@ describe('phone OTP sign-in', () => {
 		});
 	});
 
-	it('refuses non-demo phones when OTP delivery is not configured', async () => {
-		const res = await post('/phone-number/send-otp', { phoneNumber: '+919876543210' });
-		expect(res.status).toBe(503);
+	it('signs in any valid phone (not only the seeded ones) with the demo code in DEMO_MODE', async () => {
+		const phone = '+919876543210';
+		expect((await post('/phone-number/send-otp', { phoneNumber: phone })).status).toBe(200);
+		const ok = await post('/phone-number/verify', { phoneNumber: phone, code: auth.DEMO_OTP });
+		expect(ok.status).toBe(200);
+		expect(ok.headers.get('set-cookie')).toContain('session_token');
+		const [row] = await db.select().from(user).where(eq(user.phoneNumber, phone));
+		expect(row.phoneNumberVerified).toBe(true);
 	});
 
-	it('refuses numbers that are not E.164', async () => {
-		const res = await post('/phone-number/send-otp', { phoneNumber: '98765' });
-		expect(res.status).toBe(400);
+	it('keeps the attempt limit for the demo code', async () => {
+		const phone = '+919812345678';
+		expect((await post('/phone-number/send-otp', { phoneNumber: phone })).status).toBe(200);
+		for (let attempt = 0; attempt < 5; attempt += 1)
+			expect(
+				(await post('/phone-number/verify', { phoneNumber: phone, code: '000000' })).status
+			).not.toBe(200);
+		const blocked = await post('/phone-number/verify', { phoneNumber: phone, code: auth.DEMO_OTP });
+		expect(blocked.status).not.toBe(200);
 	});
+
+	it.each(['98765', '9876543210', '+9198765432101', '+442079460958', '+91 98765 43210', 'abc'])(
+		'refuses %s (only +91 and 10 digits is accepted)',
+		async (phoneNumber) => {
+			const res = await post('/phone-number/send-otp', { phoneNumber });
+			expect(res.status).toBe(400);
+		}
+	);
 });
 
 describe('requireRecentVerification', () => {

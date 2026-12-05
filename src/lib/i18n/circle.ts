@@ -32,6 +32,10 @@ export const circle = {
 	contactName: { en: 'Name', ta: 'பெயர்' },
 	contactRelation: { en: 'Relation', ta: 'உறவு' },
 	contactPhone: { en: 'Mobile number', ta: 'கைபேசி எண்' },
+	phoneInvalid: {
+		en: 'Enter a 10-digit mobile number, or +91 followed by 10 digits.',
+		ta: '10 இலக்க கைபேசி எண்ணை, அல்லது +91 உடன் 10 இலக்கங்களை உள்ளிடவும்.'
+	},
 	createCircle: { en: 'Create circle', ta: 'வட்டத்தை உருவாக்கு' },
 	creating: { en: 'Creating…', ta: 'உருவாக்குகிறது…' },
 	optional: { en: 'optional', ta: 'விருப்பம்' },

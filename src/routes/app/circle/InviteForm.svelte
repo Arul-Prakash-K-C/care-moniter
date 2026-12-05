@@ -5,6 +5,7 @@
 	import Button from '$lib/components/ui/button.svelte';
 	import { t, type Lang } from '$lib/i18n';
 	import { circle } from '$lib/i18n/circle';
+	import { toE164 } from '$lib/safe-next';
 	import Reverify from '../settings/Reverify.svelte';
 
 	// Used by /app/onboarding (step 4) and /app/circle. Both pages expose `?/invite`, which needs
@@ -20,7 +21,13 @@
 	let reverify = $state(false);
 	let notice = $state('');
 
-	const submit: SubmitFunction = () => {
+	const submit: SubmitFunction = ({ formData, cancel }) => {
+		const typed = formData.get('phone');
+		if (typeof typed === 'string' && !toE164(typed)) {
+			errorMessage = tr('phoneInvalid');
+			cancel();
+			return;
+		}
 		pending = true;
 		errorMessage = '';
 		whatsApp = '';
@@ -72,7 +79,7 @@
 				class="w-full rounded-lg border-slate-300 px-3 py-3 text-base"
 				type="tel"
 				name="phone"
-				inputmode="tel"
+				inputmode="numeric"
 				autocomplete="off"
 				placeholder="+91 98765 43210"
 				required

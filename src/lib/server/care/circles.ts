@@ -1,11 +1,11 @@
 import { error, fail, type RequestEvent } from '@sveltejs/kit';
 import { z, ZodError } from 'zod';
 import { recordAuditEvent } from '$lib/server/audit';
-import { getActiveMembership } from '$lib/server/care/access';
+import { getActiveMembership, listMemberships } from '$lib/server/care/access';
 import type { Database } from '$lib/server/db';
 import { careCircle, careCircleMember, carePatient } from '$lib/server/db/schema/care';
 import { AppError, isAppError } from '$lib/server/errors';
-import { toE164 } from '$lib/safe-next';
+import { PHONE_ERROR, toE164 } from '$lib/safe-next';
 
 const optionalText = (max: number) =>
 	z.preprocess(
@@ -61,25 +61,32 @@ export const onboardingSchema = z
 			ctx.addIssue({
 				code: 'custom',
 				path: ['contactPhone'],
-				message: 'Enter a mobile number, for example 98765 43210.'
+				message: PHONE_ERROR
 			});
 	});
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 
+// shortcut: a flat cap of 5 circles (patients) per user keeps the switcher short and limits abuse; make it a plan setting if families need more.
+export const MAX_CIRCLES_PER_USER = 5;
+
 /**
  * Creates the circle, the owner membership and the patient profile in one transaction.
- * The caller must be signed in; a user who already belongs to a circle cannot create another
- * (one circle per user in the MVP).
+ * The caller must be signed in. A user who already belongs to a circle creates another only
+ * through the explicit "Add another patient" path (`another: true`), so a double-submitted first
+ * onboarding cannot create two circles.
  */
 export async function createCircleWithPatient(
 	db: Database,
 	userId: string,
 	input: OnboardingInput,
-	requestId?: string
+	requestId?: string,
+	options: { another?: boolean } = {}
 ) {
-	if (await getActiveMembership(db, userId))
+	if (!options.another && (await getActiveMembership(db, userId)))
 		throw new AppError('CONFLICT', 'You already belong to a care circle.');
+	if ((await listMemberships(db, userId)).length >= MAX_CIRCLES_PER_USER)
+		throw new AppError('CONFLICT', `You can be in at most ${MAX_CIRCLES_PER_USER} care circles.`);
 	const circle = await db.transaction(async (tx) => {
 		const [created] = await tx
 			.insert(careCircle)
@@ -123,7 +130,7 @@ export async function createCircleWithPatient(
 export async function currentCircleId(db: Database, event: Pick<RequestEvent, 'locals'>) {
 	const userId = event.locals.user?.id;
 	if (!userId) throw error(401, 'Please sign in to continue.');
-	const membership = await getActiveMembership(db, userId);
+	const membership = await getActiveMembership(db, userId, event.locals.selectedCircle);
 	if (!membership) throw error(404, 'Not found');
 	return membership.circleId;
 }

@@ -85,7 +85,7 @@ describe('onboarding: create the circle and patient', () => {
 		expect(audit.map((row) => row.eventType)).toContain('circle.created');
 
 		const data = await route.load(fakeEvent({ user: { id: me.id } }) as never);
-		expect(data).toEqual({ step: 'consent' });
+		expect(data).toEqual({ step: 'consent', another: false });
 	});
 
 	it('refuses missing and invalid fields with the field name', async () => {
@@ -123,14 +123,16 @@ describe('onboarding: create the circle and patient', () => {
 		const { circle } = await createCircle(db, owner.id);
 		await addMember(db, circle.id, contributor.id);
 		expect(await route.load(fakeEvent({ user: { id: owner.id } }) as never)).toEqual({
-			step: 'invite'
+			step: 'invite',
+			another: false
 		});
 		expect(
 			await outcome(route.load(fakeEvent({ user: { id: contributor.id } }) as never))
 		).toMatchObject({ status: 303, location: '/app' });
 		const fresh = await createUser(db);
 		expect(await route.load(fakeEvent({ user: { id: fresh.id } }) as never)).toEqual({
-			step: 'circle'
+			step: 'circle',
+			another: false
 		});
 	});
 });
@@ -165,7 +167,8 @@ describe('onboarding: consent', () => {
 			grantedByUserId: owner.id
 		});
 		expect(await route.load(fakeEvent({ user: { id: owner.id } }) as never)).toEqual({
-			step: 'invite'
+			step: 'invite',
+			another: false
 		});
 	});
 

@@ -7,6 +7,7 @@
 	import PageHeader from '$lib/components/ui/page-header.svelte';
 	import { t } from '$lib/i18n';
 	import { circle } from '$lib/i18n/circle';
+	import { toE164 } from '$lib/safe-next';
 	import InviteForm from '../circle/InviteForm.svelte';
 	import ConsentForms from '../consent/ConsentForms.svelte';
 
@@ -18,7 +19,14 @@
 	let errorMessage = $state('');
 	let errorField = $state<string | null>(null);
 
-	const create: SubmitFunction = () => {
+	const create: SubmitFunction = ({ formData, cancel }) => {
+		const contactPhone = String(formData.get('contactPhone') ?? '').trim();
+		if (contactPhone && !toE164(contactPhone)) {
+			errorMessage = tr('phoneInvalid');
+			errorField = 'contactPhone';
+			cancel();
+			return;
+		}
 		pending = true;
 		errorMessage = '';
 		errorField = null;
@@ -63,6 +71,7 @@
 	{#if data.step === 'circle'}
 		<p class="text-sm text-[var(--sc-muted)]">{tr('onboardingIntro')}</p>
 		<form method="POST" action="?/create" use:enhance={create} class="space-y-5" novalidate>
+			{#if data.another}<input type="hidden" name="another" value="1" />{/if}
 			<Card>
 				<fieldset class="space-y-4">
 					<legend class="mb-2 text-base font-bold">1. {tr('stepCircle')}</legend>
@@ -154,7 +163,7 @@
 									class={input}
 									type="tel"
 									name="contactPhone"
-									inputmode="tel"
+									inputmode="numeric"
 									maxlength="20"
 									autocomplete="off"
 									aria-invalid={invalid('contactPhone')}

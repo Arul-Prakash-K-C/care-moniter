@@ -1,5 +1,4 @@
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { and, asc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import type { Database } from '$lib/server/db';
 import {
@@ -21,6 +20,7 @@ import { safeLog } from '$lib/server/logging';
 import { seedFacts, type CareExtraction, type SeedFacts } from '$lib/types/care';
 import { mapExtraction } from './extraction-mapper';
 import { sameProvider } from './normalise';
+import bundledSeedFacts from '../../../../scripts/seed-facts.json';
 
 // MASTER_PROMPT section 7 steps 2–10 and BUILD_PLAN section 4 (jobs): uploads run inline right
 // after upload; GET /api/jobs/process (Vercel Cron) retries queued, failed and stalled jobs.
@@ -30,7 +30,7 @@ const LEASE_MS = 5 * 60_000;
 
 export type ProcessingDeps = {
 	provider?: DocumentIntelligenceProvider;
-	/** Defaults to scripts/seed-facts.json. */
+	/** A JSON file to read instead of the bundled scripts/seed-facts.json (tests). */
 	seedFactsPath?: string;
 };
 
@@ -43,31 +43,33 @@ class ProcessingError extends Error {
 	}
 }
 
-const defaultSeedFactsPath = () => path.resolve('scripts/seed-facts.json');
 const seedCache = new Map<string, SeedFacts>();
 
 /**
- * Pre-extracted demo facts, or null when the file is missing or invalid (never fatal).
- * shortcut: read from disk at runtime, so it works locally and in CI but not on Vercel (where
- * DEMO_MODE is refused anyway); bundle it if the demo ever runs on a deployment.
+ * Pre-extracted demo facts, or null when the file is missing or invalid (never fatal). Without a
+ * path it is scripts/seed-facts.json, imported as a JSON module so the server build (Vercel demo
+ * deployment) carries it; a path reads that file from disk instead (tests).
  */
-export async function loadSeedFacts(file = defaultSeedFactsPath()): Promise<SeedFacts | null> {
-	const cached = seedCache.get(file);
+export async function loadSeedFacts(file?: string): Promise<SeedFacts | null> {
+	const cacheKey = file ?? 'bundled';
+	const cached = seedCache.get(cacheKey);
 	if (cached) return cached;
-	let raw: unknown;
-	try {
-		raw = JSON.parse(await readFile(file, 'utf8'));
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT')
-			safeLog('warn', 'Seed facts file could not be read', { errorName: (error as Error)?.name });
-		return null;
+	let raw: unknown = bundledSeedFacts;
+	if (file) {
+		try {
+			raw = JSON.parse(await readFile(file, 'utf8'));
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT')
+				safeLog('warn', 'Seed facts file could not be read', { errorName: (error as Error)?.name });
+			return null;
+		}
 	}
 	const parsed = seedFacts.safeParse(raw);
 	if (!parsed.success) {
 		safeLog('warn', 'Seed facts file is not valid', { errorName: 'ZodError' });
 		return null;
 	}
-	seedCache.set(file, parsed.data);
+	seedCache.set(cacheKey, parsed.data);
 	return parsed.data;
 }
 

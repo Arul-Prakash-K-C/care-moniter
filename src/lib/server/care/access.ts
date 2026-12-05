@@ -1,7 +1,7 @@
 import { error, type RequestEvent } from '@sveltejs/kit';
 import { and, asc, eq } from 'drizzle-orm';
 import { getDb, type Database } from '$lib/server/db';
-import { careCircleMember, type MemberRole } from '$lib/server/db/schema/care';
+import { careCircleMember, carePatient, type MemberRole } from '$lib/server/db/schema/care';
 import { can, type Capability, type CapabilityContext } from './capabilities';
 
 export type CircleAccess = { userId: string; circleId: string; role: MemberRole };
@@ -39,14 +39,52 @@ export async function requireCircleAccess(
 	return { userId, circleId, role: member.role };
 }
 
-/** The caller's circle for the app shell. */
-export async function getActiveMembership(db: Database, userId: string) {
-	// shortcut: one circle per user in the MVP, so the oldest active membership wins; add a circle switcher when users can belong to several.
+/** The selected circle (a selector only; getActiveMembership re-checks membership every time). */
+export const CIRCLE_COOKIE = 'circle';
+export const circleCookieOptions = (secure: boolean) =>
+	({
+		path: '/',
+		httpOnly: true,
+		sameSite: 'lax',
+		secure,
+		maxAge: 60 * 60 * 24 * 365
+	}) as const;
+
+/**
+ * The caller's current circle: `selected` (the `circle` cookie, via locals.selectedCircle) when
+ * the user is an active member of it, otherwise the oldest active membership. A forged or stale
+ * cookie therefore falls back safely; callers still pass the result to requireCircleAccess.
+ */
+export async function getActiveMembership(db: Database, userId: string, selected?: string | null) {
+	const active = and(eq(careCircleMember.userId, userId), eq(careCircleMember.status, 'active'));
+	const columns = { circleId: careCircleMember.circleId, role: careCircleMember.role };
+	if (selected && uuidPattern.test(selected)) {
+		const [chosen] = await db
+			.select(columns)
+			.from(careCircleMember)
+			.where(and(active, eq(careCircleMember.circleId, selected)))
+			.limit(1);
+		if (chosen) return chosen;
+	}
 	const [member] = await db
-		.select({ circleId: careCircleMember.circleId, role: careCircleMember.role })
+		.select(columns)
 		.from(careCircleMember)
-		.where(and(eq(careCircleMember.userId, userId), eq(careCircleMember.status, 'active')))
+		.where(active)
 		.orderBy(asc(careCircleMember.createdAt))
 		.limit(1);
 	return member ?? null;
+}
+
+/** Every circle the user is an active member of, by patient name, for the patient switcher. */
+export async function listMemberships(db: Database, userId: string) {
+	return db
+		.select({
+			circleId: careCircleMember.circleId,
+			role: careCircleMember.role,
+			patientName: carePatient.displayName
+		})
+		.from(careCircleMember)
+		.leftJoin(carePatient, eq(carePatient.circleId, careCircleMember.circleId))
+		.where(and(eq(careCircleMember.userId, userId), eq(careCircleMember.status, 'active')))
+		.orderBy(asc(careCircleMember.createdAt));
 }

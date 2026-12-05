@@ -10,6 +10,8 @@ declare global {
 			user: { id: string; phone: string | null; email: string | null } | null;
 			/** `createdAt` is the time of the last OTP verification (see requireRecentVerification). */
 			session: { id: string; createdAt: Date; expiresAt: Date } | null;
+			/** The raw `circle` cookie: a selector only, re-checked by getActiveMembership. */
+			selectedCircle?: string | null;
 		}
 		interface Error {
 			message: string;

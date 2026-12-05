@@ -4,6 +4,7 @@
 	import Button from '$lib/components/ui/button.svelte';
 	import { t, type Lang } from '$lib/i18n';
 	import { circle } from '$lib/i18n/circle';
+	import { toE164 } from '$lib/safe-next';
 
 	// Used by /app/onboarding (step 3) and /app/consent. Both pages expose the same actions.
 	let { lang, onrecorded }: { lang: Lang; onrecorded?: () => void } = $props();
@@ -17,7 +18,15 @@
 	let errorMessage = $state('');
 	let errorField = $state<string | null>(null);
 
-	const submit: SubmitFunction = () => {
+	const submit: SubmitFunction = ({ formData, cancel }) => {
+		// The phone step only (the code step re-sends the already checked number).
+		const typed = formData.get('phone');
+		if (typeof typed === 'string' && !formData.has('code') && !toE164(typed)) {
+			errorMessage = tr('phoneInvalid');
+			errorField = 'phone';
+			cancel();
+			return;
+		}
 		pending = true;
 		errorMessage = '';
 		errorField = null;
@@ -83,7 +92,7 @@
 						class="w-full rounded-lg border-slate-300 px-3 py-3 text-base"
 						type="tel"
 						name="phone"
-						inputmode="tel"
+						inputmode="numeric"
 						autocomplete="off"
 						placeholder="+91 98765 43210"
 						required
